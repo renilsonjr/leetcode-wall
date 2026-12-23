@@ -99,30 +99,37 @@
   <path d="M1330 60h330v270h-330z" fill="#4a2616"/><path d="M1344 74h302v106h-302zM1344 194h302v116h-302z" fill="#2f150d"/><path d="M1322 52h346v14h-346z" fill="#a86a3e"/><g id="books"></g>
 </svg>
 
-<dialog id="card" aria-labelledby="cardT"><h2 id="cardT"></h2><p id="cardN"></p><a id="cardL" target="_blank" rel="noopener">Find it on LeetCode</a><ul id="cardD"></ul><div><button class="plain" id="sand" type="button">Sand off last scratch</button><button class="plain" id="drop" type="button">Remove number</button><button class="main" id="shut" type="button">Close</button></div></dialog>
+<dialog id="card" aria-labelledby="cardT"><button class="x" id="shut" type="button" aria-label="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="cardT"></h2><p id="cardN"></p><a id="cardL" target="_blank" rel="noopener">Find it on LeetCode</a><ul id="cardD"></ul><div><button class="plain" id="sand" type="button">Sand off last scratch</button><button class="plain" id="drop" type="button">Remove number</button></div></dialog>
 
 <dialog id="cal" aria-label="Study calendar">
+  <button class="x" id="calX" type="button" aria-label="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <section>
-    <div class="month"><button class="plain" id="prev" type="button" aria-label="Previous month">‹</button><h2 id="calT" aria-live="polite"></h2><button class="plain" id="next" type="button" aria-label="Next month">›</button></div>
+    <div class="month"><button class="plain" id="prev" type="button" aria-label="Previous month"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><h2 id="calT" aria-live="polite"></h2><button class="plain" id="next" type="button" aria-label="Next month"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button></div>
     <p id="calN"></p>
     <div class="grid week" id="week" aria-hidden="true"></div>
     <div class="grid" id="days"></div>
   </section>
   <section>
-    <h3 id="dayT"></h3>
+    <h3 id="dayT" tabindex="-1"></h3>
     <p id="dayN"></p>
     <ul id="dayL"></ul>
     <div class="add"><label for="dayNum">Problem</label><input id="dayNum" inputmode="numeric" maxlength="4" placeholder="e.g. 217" autocomplete="off"><button class="main" id="dayAdd" type="button">Add</button></div>
     <p id="dayM" role="status"></p>
-    <div><button class="plain" id="dayS" type="button"></button><button class="plain" id="calX" type="button">Close</button></div>
+    <div><button class="plain" id="dayS" type="button"></button></div>
   </section>
 </dialog>
 
 <dialog id="keep" aria-labelledby="keepT">
+  <button class="x" id="keepX" type="button" aria-label="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <h2 id="keepT">Your progress</h2>
   <p id="keepS"></p>
-  <p>To use your wall on another phone or computer, download a backup here and load it there. Loading adds to the wall and never erases scratches.</p>
-  <div><button class="main" id="down" type="button">Download backup</button><button class="plain" id="up" type="button">Load backup</button><button class="plain" id="keepX" type="button">Close</button></div>
+  <h3>Same wall on every device</h3>
+  <p id="syncS" role="status"></p>
+  <div id="syncIn"><input id="code" type="password" autocomplete="off" aria-label="Your private code" placeholder="Your private code"><button class="main" id="link" type="button">Connect</button></div>
+  <div id="syncOn"><button class="main" id="syncNow" type="button">Sync now</button><button class="plain" id="unlink" type="button">Disconnect this device</button></div>
+  <h3>Backup file</h3>
+  <p>A copy of your wall to keep. Loading one adds to the wall and never erases scratches.</p>
+  <div><button class="plain" id="down" type="button">Download backup</button><button class="plain" id="up" type="button">Load backup</button></div>
   <p id="keepM" role="status"></p>
   <input id="file" type="file" accept=".json,application/json" hidden>
 </dialog>

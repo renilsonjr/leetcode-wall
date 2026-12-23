@@ -1,11 +1,15 @@
 :root{color-scheme:dark;--wall:#873e2f;--deep:#5f281f;--cut:#f8e2c4;--gouge:#4a1c15;--text:#fff0dc;--wood:#6b3d25;--edge:#c5854f;--ember:#ffb54a;--ink:#2b120b}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}
 @supports(height:100dvh){html,body{height:100dvh}}
 body{margin:0;background:var(--deep);color:var(--text);font:16px/1.45 "Averia Libre",Georgia,serif;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) auto auto}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
-:focus-visible{outline:3px solid var(--ember);outline-offset:3px;border-radius:6px}
+:focus-visible{outline:3px solid var(--ember);outline-offset:3px}
+#marks button,dialog a{border-radius:6px}
+.ico{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 [hidden]{display:none!important}
 
 /* the wall */
@@ -27,8 +31,8 @@ select{height:44px;padding:0 10px;border:1px solid #f8e2c466;border-radius:8px;b
 .tally{display:flex;flex-wrap:wrap;gap:8px 14px;max-width:212px}
 .lit{fill:var(--cut)}.dk{fill:var(--gouge)}
 .ghost{opacity:.16;transition:opacity .15s}
-.hit:hover .ghost,.hit:focus-visible .ghost{opacity:.5}
-.num:hover .lit{fill:#fff}
+.hit:focus-visible .ghost{opacity:.5}
+.num .lit{transition:fill .12s ease-out}
 .new{transform-box:fill-box;transform-origin:50% 0;animation:cut .2s cubic-bezier(.2,.7,.3,1) both}
 .new.x{transform-origin:0 100%;animation-name:cross}
 .num.new{animation-duration:.4s}
@@ -47,9 +51,13 @@ select{height:44px;padding:0 10px;border:1px solid #f8e2c466;border-radius:8px;b
 #carve label{font-size:17px}
 #num{width:112px;height:46px;padding:0 12px;font-size:20px;text-align:center;border:0;border-radius:8px;background:#2f150d;box-shadow:inset 0 2px 5px #0009,0 1px 0 #c5854f88}
 #num::placeholder{color:#d9b48f}
+.main,.plain,.x{transition:scale .15s ease-out,background-color .12s ease-out}
+.main:active:enabled,.plain:active:enabled,.x:active{scale:.96}
 .main,.plain{height:46px;padding:0 18px;border-radius:8px;border:0;font-weight:700}
-.main{background:var(--ember);color:var(--ink)}.main:hover{background:#ffc670}.main:active,.plain:active{transform:translateY(1px)}
-.plain{background:#2f150d99;border:1px solid #f8e2c466}.plain:hover{background:#2f150d}
+.main{background:var(--ember);color:var(--ink)}
+.plain{background:#2f150d99;border:1px solid #f8e2c466}
+/* only where a pointer can hover, so a tap never leaves a button looking stuck */
+@media(hover:hover){.main:hover:enabled{background:#ffc670}.plain:hover:enabled{background:#2f150d}.hit:hover .ghost{opacity:.5}.num:hover .lit{fill:#fff}}
 button:disabled{opacity:.5;cursor:default}
 #say{flex-basis:100%;margin:0;text-align:center;font-size:15px;min-height:22px}
 
@@ -67,42 +75,51 @@ button:disabled{opacity:.5;cursor:default}
 @media(max-height:460px){#room{display:none}header{padding-top:8px;align-items:center}header p{display:none}.tools{width:auto}#carve{padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px))}#say{min-height:0}#marks{padding-top:14px}}
 
 /* the calendar */
-#cal{width:min(400px,calc(100vw - 24px));max-height:calc(100% - 24px);padding:20px}
+#cal{width:min(400px,calc(100vw - 16px));max-width:none;max-height:calc(100% - 16px);padding:12px}
 #cal[open]{display:grid;gap:20px 32px}
-.month{align-items:center;justify-content:space-between;flex-wrap:nowrap!important}
-.month h2{font-size:24px;text-align:center}
-.month button{width:44px;padding:0;font-size:24px;line-height:1}
+.month{align-items:center;justify-content:space-between;flex-wrap:nowrap!important;padding-right:52px}
+.month h2{font-size:22px;text-align:center}
+.month button{flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center}
+#cal .x{top:12px;right:12px}
 #cal .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}
 .week span{text-align:center;font-size:14px;font-weight:700}
 #days{min-height:324px;align-content:start}
 #days button{position:relative;height:50px;padding:2px 0 0;border:1px solid #2b120b2e;border-radius:8px;background:none;display:grid;justify-items:center;align-content:start;font-size:15px;line-height:1.2}
-#days button:hover:enabled{border-color:var(--ink)}
+@media(hover:hover){#days button:hover:enabled{border-color:var(--ink)}}
 #days .did{background:var(--wall);color:var(--text);border-color:var(--wall);font-weight:700}
 #days .today{border:2px solid var(--ember);box-shadow:0 0 0 1px var(--ink)}
 #days [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
 #days button:disabled{opacity:.4}
 #days svg{height:23px;width:28px;overflow:visible}
 #cal h3{margin:0;font-size:22px;line-height:1.15}
-#dayL{margin:10px 0 0;max-height:176px}
+#dayL{margin:10px 0 0;max-height:158px}
 #dayL li{align-items:center;padding:3px 2px}
-#dayL .plain{width:44px;height:40px;padding:0;font-size:20px}
+#dayL .plain{width:44px;height:44px;padding:0;font-size:20px}
 .add{align-items:center;margin-top:14px}
 #dayNum{width:104px;height:46px;font-size:18px;text-align:center;border:1px solid #2b120b99;border-radius:8px;background:#fff6e6;color:var(--ink)}
 #dayNum::placeholder{color:#7a5a48}
 #dayM{min-height:24px}
-@media(min-width:780px){#cal{width:760px;padding:26px}#cal[open]{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}#dayL{max-height:200px}}
+@media(min-width:780px){#cal{width:760px;padding:26px}.month{padding-right:0}#cal .x{top:16px;right:16px}.month h2{font-size:24px}#dayT{padding-right:40px}#cal[open]{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}#dayL{max-height:200px}}
 @media(max-width:560px){.sort{flex:1}.sort select{width:100%}}
 
 /* one problem */
-dialog{width:min(380px,calc(100vw - 32px));max-height:min(560px,86vh);padding:22px;border:0;border-radius:14px;background:#f8e2c4;color:var(--ink);box-shadow:0 24px 60px #1b0a06cc;overflow:auto}
+dialog{color-scheme:light;scrollbar-color:#2b120b66 transparent;width:min(380px,calc(100vw - 32px));max-height:min(560px,86vh);padding:22px;border:0;border-radius:14px;background:#f8e2c4;color:var(--ink);box-shadow:0 24px 60px #1b0a06cc;overflow:auto}
 dialog::backdrop{background:#1b0a0699}
+dialog,dialog::backdrop{transition:opacity .15s ease-out,translate .15s ease-out,display .15s allow-discrete,overlay .15s allow-discrete}
+dialog:not([open]),dialog:not([open])::backdrop{opacity:0}
+@starting-style{dialog[open]{opacity:0;translate:0 10px}dialog[open]::backdrop{opacity:0}}
+.x{position:absolute;top:14px;right:14px;z-index:1;width:44px;height:44px;padding:10px;border:0;border-radius:8px;background:none}
+@media(hover:hover){.x:hover{background:#2b120b14}}
+#card h2,#keep h2{padding-right:44px}
 dialog h2{margin:0;font-size:32px;line-height:1.05}
 dialog p{margin:6px 0 0}
-dialog a{color:#8a2f1c;font-weight:700;display:inline-block;padding:10px 0}
+dialog a{color:#8a2f1c;font-weight:700;display:inline-block;padding:11px 0}
 dialog ul{margin:4px 0 16px;padding:0;list-style:none;max-height:180px;overflow:auto;border-block:1px solid #2b120b33}
 dialog li{display:flex;justify-content:space-between;padding:7px 2px}
-dialog #keepM{min-height:24px;font-weight:700}#keep div{margin-top:18px}
+dialog #keepM{min-height:24px;font-weight:700}#keep div{margin-top:10px}#keep h3{margin:18px 0 0;font-size:20px;line-height:1.2}
+#code{flex:1 1 150px;height:46px;padding:0 12px;border:1px solid #2b120b99;border-radius:8px;background:#fff6e6;color:var(--ink)}#code::placeholder{color:#7a5a48}
 dialog div{display:flex;flex-wrap:wrap;gap:8px}
-dialog .plain{background:none;border-color:#2b120b77}dialog .plain:hover{background:#2b120b14}
+dialog .plain{background:none;border-color:#2b120b77}@media(hover:hover){dialog .plain:hover:enabled{background:#2b120b14}}
+#card div .plain,#keep div .plain{flex:1 1 auto}
 dialog :focus-visible{outline-color:#8a2f1c}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.dust{display:none}}

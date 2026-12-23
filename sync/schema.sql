@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS walls (
+  id      TEXT PRIMARY KEY,
+  rev     INTEGER NOT NULL,
+  data    TEXT NOT NULL,
+  updated INTEGER NOT NULL
+);

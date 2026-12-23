@@ -22,3 +22,7 @@ leetcode-wall-*.json
 
 # Local tools
 .claude/
+
+# Cloudflare local files
+.wrangler/
+.dev.vars*

@@ -31,8 +31,10 @@ function tally(n,c,fresh){
 }
 
 /* Data. items: number -> {hits:[ms], at:ms}. days: 'YYYY-MM-DD' marked as studied by hand.
+   log: when a thing last changed, negative if it was removed. Things are 'p<number>', 'h<number>:<ms>' and 'd<day>';
+   one without an entry has been there from the start.
    Undo holds lists of [key, state before], where key is a problem number or a day. */
-const KEY='leetcode-wall',items=new Map(),els=new Map(),days=new Set(),undo=[];
+const KEY='leetcode-wall',items=new Map(),els=new Map(),days=new Set(),log=new Map(),undo=[];
 const EX=[[1,7],[20,5],[121,12],[206,9],[53,4],[15,2],[200,6],[70,3],[146,1]];
 let unsaved=false,order='',open=0,sayT=0;
 const plural=(n,w)=>n+' '+w+(n===1?'':w.endsWith('h')?'es':'s');
@@ -74,11 +76,13 @@ function draw(fresh,resort){
     if(added||resort||order==='ex')sorted().forEach(n=>ul.append(els.get(n)));
     order='mine';
   }
-  const t=[...items.values()].reduce((a,v)=>a+v.hits.length,0);
-  $('count').textContent=empty?'Every solve leaves a mark.':`${plural(t,'scratch')} on ${plural(items.size,'problem')}`;
+  head();
   $('undo').disabled=!undo.length;
   if(open)card();
   if($('cal').open)calendar();
+}
+function head(){
+  $('count').textContent=(items.size?`${plural(total(),'scratch')} on ${plural(items.size,'problem')}`:'Every solve leaves a mark.')+(code&&sync!=='ok'&&sync!=='busy'?' · not synced':'');
 }
 function dust(li){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
@@ -91,42 +95,78 @@ const dayKey=t=>{const d=new Date(t);return`${d.getFullYear()}-${two(d.getMonth(
 const dayTime=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d,12).getTime()};
 
 /* Saving: the whole wall lives in this browser's localStorage */
-const pack=()=>({app:KEY,version:1,problems:[...items].map(([n,v])=>({n,at:v.at,hits:v.hits})),days:[...days].sort()});
+const wall=()=>({m:items,d:days,l:log});
+const pack=()=>({app:KEY,version:1,problems:[...items].sort((a,b)=>a[0]-b[0]).map(([n,v])=>({n,at:v.at,hits:v.hits})),days:[...days].sort(),log:Object.fromEntries([...log].sort((a,b)=>a[0]<b[0]?-1:1))});
 function unpack(o){
   if(o?.app!==KEY||!Array.isArray(o.problems))throw Error('not a wall');
-  const m=new Map(),d=new Set();
+  const m=new Map(),d=new Set(),l=new Map(),num=n=>Number.isInteger(n)&&n>0&&n<=9999,ok=t=>Number.isFinite(t)&&Math.abs(t)<=864e13;
+  const date=k=>typeof k==='string'&&/^\d{4}-\d\d-\d\d$/.test(k)&&dayKey(dayTime(k))===k;
   for(const p of o.problems){
-    const n=p?.n;if(!Number.isInteger(n)||n<1||n>9999||!Array.isArray(p.hits))continue;
-    const ok=t=>Number.isFinite(t)&&Math.abs(t)<=864e13;
-    m.set(n,{hits:p.hits.filter(ok),at:ok(p.at)?p.at:Date.now()});
+    if(!num(p?.n)||!Array.isArray(p.hits))continue;
+    const hits=new Set();for(let t of p.hits)if(ok(t)){while(hits.has(t))t++;hits.add(t)}
+    m.set(p.n,{hits:[...hits].sort((a,b)=>a-b),at:ok(p.at)?p.at:Date.now()});
   }
-  if(Array.isArray(o.days))for(const k of o.days)if(typeof k==='string'&&/^\d{4}-\d\d-\d\d$/.test(k)&&dayKey(dayTime(k))===k)d.add(k);
-  return{m,d};
+  if(Array.isArray(o.days))for(const k of o.days)if(date(k))d.add(k);
+  if(o.log&&typeof o.log==='object')for(const[k,t]of Object.entries(o.log)){
+    const[n,h]=k.slice(1).split(':');
+    if(ok(t)&&t&&(k[0]==='d'?date(k.slice(1)):k[0]==='p'?num(+n)&&h===undefined:k[0]==='h'&&num(+n)&&!!h&&ok(+h)))l.set(k,t);
+  }
+  return{m,d,l};
 }
-function save(){
-  try{localStorage.setItem(KEY,JSON.stringify(pack()));unsaved=false}catch(e){unsaved=true}
-  return !unsaved;
+/* Two copies of the wall become one: for each thing, the latest change wins.
+   The order never matters, so other tabs, other devices, an old copy or a repeated answer are all safe. */
+function merge(a,b){
+  const flat=({m,d,l})=>{const s=new Map(l),add=k=>{if(!s.has(k))s.set(k,0)};for(const[n,v]of m){add('p'+n);for(const t of v.hits)add(`h${n}:${t}`)}for(const k of d)add('d'+k);return s};
+  const s=flat(a),m=new Map(),d=new Set(),l=new Map();
+  for(const[k,t]of flat(b)){const o=s.get(k);if(o===undefined||Math.abs(t)>Math.abs(o)||t===-o&&t>o)s.set(k,t)}
+  for(const[k,t]of s){
+    if(t)l.set(k,t);
+    if(t<0)continue;
+    if(k[0]==='d'){d.add(k.slice(1));continue}
+    const[n,h]=k.slice(1).split(':').map(Number);
+    if(!m.has(n)){const at=Math.min(a.m.get(n)?.at??Infinity,b.m.get(n)?.at??Infinity);m.set(n,{hits:[],at:at<Infinity?at:t})}
+    if(h!==undefined)m.get(n).hits.push(h);
+  }
+  for(const v of m.values())v.hits.sort((x,y)=>x-y);
+  return{m,d,l};
 }
-function load(){
-  let raw=null;
-  try{raw=localStorage.getItem(KEY)}catch(e){unsaved=true}
-  let m=new Map(),d=new Set();
-  if(raw)try{({m,d}=unpack(JSON.parse(raw)))}catch(e){try{localStorage.setItem(KEY+'-damaged',raw)}catch(_){}}
+function apply({m,d,l}){
   items.clear();for(const[n,v]of m)items.set(n,v);
   days.clear();for(const k of d)days.add(k);
+  log.clear();for(const[k,t]of l)log.set(k,t);
 }
+/* Take in what is stored, which another tab may have changed */
+function pull(){
+  const raw=localStorage.getItem(KEY);if(!raw)return;
+  let o;try{o=unpack(JSON.parse(raw))}catch(e){try{localStorage.setItem(KEY+'-damaged',raw)}catch(_){}return}
+  apply(merge(wall(),o));
+}
+function load(){try{pull()}catch(e){unsaved=true}}
+function save(){try{pull();localStorage.setItem(KEY,JSON.stringify(pack()));unsaved=false}catch(e){unsaved=true}}
+load(); /* before anything can save */
+function stamp(k,on){const t=Math.max(Date.now(),Math.abs(log.get(k)||0)+1);log.set(k,on?t:-t)}
 function put(list,fresh){
-  for(const[n,v]of list)typeof n==='string'?v?days.add(n):days.delete(n):v?items.set(n,v):items.delete(n);
+  const now=Date.now();
+  for(const[n,v]of list){
+    if(typeof n==='string'){if(!!v!==days.has(n)){stamp('d'+n,v);v?days.add(n):days.delete(n)}continue}
+    const old=items.get(n)?.hits||[],hits=v?.hits||[];
+    for(const t of old)if(!hits.includes(t))stamp(`h${n}:${t}`,false);
+    /* a scratch made right now is new everywhere, so it needs no entry */
+    for(const t of hits)if(!old.includes(t)&&(log.has(`h${n}:${t}`)||Math.abs(now-t)>6e4))stamp(`h${n}:${t}`,true);
+    if(!!v!==(items.has(n)&&!(log.get('p'+n)<0)))stamp('p'+n,!!v);
+    v?items.set(n,v):items.delete(n);
+  }
   save();draw(fresh);
 }
 function change(list,fresh){
+  queueSync();
   undo.push(list.map(([n])=>[n,typeof n==='string'?days.has(n):items.get(n)]));if(undo.length>50)undo.shift();
   put(list,fresh);
 }
 /* day: leave out for right now, or 'YYYY-MM-DD' for a day you studied earlier */
 function scratch(n,day){
   const v=items.get(n),now=Date.now(),old=v?.hits||[];
-  let t=now;if(day&&day!==dayKey(now))for(t=dayTime(day);old.includes(t);)t++;
+  let t=day&&day!==dayKey(now)?dayTime(day)+Math.floor(Math.random()*36e5):now;while(old.includes(t))t++;
   change([[n,{hits:[...old,t].sort((a,b)=>a-b),at:v?.at||now}]],n);
   const li=els.get(n),c=items.get(n).hits.length;
   li.scrollIntoView({block:'nearest'});dust(li);
@@ -182,7 +222,7 @@ function streak(all){
 }
 function calendar(){
   const by=byDay(),all=new Set([...days,...by.keys()]),y=month.getFullYear(),m=month.getMonth(),now=dayKey(Date.now()),pre=`${y}-${two(m+1)}-`;
-  const here=[...all].filter(k=>k.startsWith(pre)).length,s=streak(all),had=$('days').contains(document.activeElement);
+  const here=[...all].filter(k=>k.startsWith(pre)).length,s=streak(all),at=$('days').contains(document.activeElement)&&document.activeElement.dataset.k;
   $('calT').textContent=month.toLocaleDateString('en-US',{month:'long',year:'numeric'});
   $('calN').textContent=`${plural(here,'day')} studied this month. ${s?`Streak: ${plural(s,'day')}.`:'Study today to start a streak.'}`;
   $('next').disabled=now.startsWith(pre);
@@ -197,15 +237,15 @@ function calendar(){
     b.onclick=()=>{day=k;$('dayM').textContent='';calendar()};
     return b;
   }));
-  if(had)$('days').querySelector('[aria-pressed=true]')?.focus();
+  if(at)($('days').querySelector(`[data-k="${at}"]`)||$('days').querySelector('[aria-pressed=true]')).focus();
   const list=by.get(day);
-  $('dayT').textContent=(day===now?'Today, ':'')+long(day,{weekday:day===now?undefined:'long',month:'long',day:'numeric'});
+  $('dayT').textContent=(day===now?'Today, ':'')+long(day,{weekday:day===now?undefined:'long',month:'long',day:'numeric',year:day.startsWith(now.slice(0,4))?undefined:'numeric'});
   $('dayN').textContent=list?`Solved ${plural(list.size,'problem')}`:days.has(day)?'Marked as studied':'No study on this day yet';
   $('dayL').hidden=!list;
-  $('dayL').replaceChildren(...[...(list||[])].map(([n,c])=>{
+  $('dayL').replaceChildren(...[...(list||[])].map(([n,c],at)=>{
     const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('button');
     a.textContent=`Problem ${n}`+(c>1?` ×${c}`:'');b.type='button';b.className='plain';b.textContent='−';b.setAttribute('aria-label',`Remove one scratch of problem ${n} from this day`);
-    b.onclick=()=>{const v=items.get(n),i=v.hits.findLastIndex(t=>dayKey(t)===day);change([[n,{...v,hits:v.hits.filter((_,x)=>x!==i)}]]);$('dayM').textContent=`Removed one scratch of problem ${n}.`;$('dayNum').focus({preventScroll:true})};
+    b.onclick=()=>{const v=items.get(n),i=v.hits.findLastIndex(t=>dayKey(t)===day);change([[n,{...v,hits:v.hits.filter((_,x)=>x!==i)}]]);$('dayM').textContent=`Removed one scratch of problem ${n}.`;const left=$('dayL').querySelectorAll('button');(left[Math.min(at,left.length-1)]||$('dayT')).focus()};
     li.append(a,b);return li;
   }));
   $('dayS').textContent=days.has(day)?'Unmark day':'Mark as studied';
@@ -232,13 +272,13 @@ $('save').onclick=()=>{
   const any=items.size||days.size;if(any)save();
   $('keepM').textContent='';$('down').disabled=!any;
   $('keepS').textContent=unsaved?'This browser is blocking storage, so your wall will be lost when you close the page. Download a backup.':any?saved()+' Every change saves by itself.':'Nothing to save yet. Once you carve a number, every scratch saves by itself in this browser.';
-  $('keep').showModal();
+  syncText();$('keep').showModal();
 };
 $('keepX').onclick=()=>$('keep').close();
 $('keep').addEventListener('click',e=>{if(e.target===$('keep'))$('keep').close()});
 $('down').onclick=()=>{
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(pack(),null,2)],{type:'application/json'}));
+  const a=document.createElement('a'),{log:_,...file}=pack();
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(file,null,2)],{type:'application/json'}));
   a.download=`leetcode-wall-${dayKey(Date.now())}.json`;
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
   $('keepM').textContent='Backup downloaded.';
@@ -262,9 +302,74 @@ $('file').onchange=async e=>{
   say(rest(),1);
 };
 
-/* Another tab changed the wall: follow it */
-addEventListener('storage',e=>{if(e.key===KEY){load();undo.length=0;draw(0,true)}});
+/* Sync: one private wall in the cloud, opened with a code kept on this device.
+   Read the cloud, merge, write back. Writing twice or never hearing the answer changes nothing. */
+const API=['localhost','127.0.0.1'].includes(location.hostname)?'http://localhost:8787/wall':'https://leetcode-wall-sync.renilson-personal-site.workers.dev/wall';
+const CODE=KEY+'-code';
+let code='',sync='',syncAt=0,syncT=0,linking=false;
+async function call(method,body){
+  const r=await fetch(API,{method,headers:{Authorization:'Bearer '+encodeURIComponent(code),...(body&&{'Content-Type':'application/json'})},body:body&&JSON.stringify(body),signal:AbortSignal.timeout(15000)});
+  if(r.status===409)return null;
+  if(!r.ok)throw Error(r.status);
+  return r.json();
+}
+async function syncOnce(){
+  for(let i=0;i<5;i++){
+    const mine=code,cloud=await call('GET');
+    if(code!==mine)return;
+    const was=JSON.stringify(pack());
+    if(cloud.data)apply(merge(wall(),unpack(cloud.data)));
+    save();
+    const now=pack(),text=JSON.stringify(now);
+    if(text!==was){undo.length=0;draw(0,true);say('Your wall was updated from another device.')}
+    if(text===JSON.stringify(cloud.data)||await call('PUT',{rev:cloud.rev,data:now}))return;
+    if(code!==mine)return;
+  }
+  throw Error('busy');
+}
+let running=null,again=false;
+function doSync(){
+  clearTimeout(syncT);
+  if(!code)return Promise.resolve();
+  if(running){again=true;return running}
+  sync='busy';syncText();
+  const job=()=>syncOnce();
+  running=(navigator.locks?navigator.locks.request(KEY,job):job())
+    .then(()=>{sync='ok';syncAt=Date.now()},e=>{sync=e.message==='401'?'denied':e.message==='429'?'wait':/^\d+$/.test(e.message)?'down':'offline'})
+    .then(()=>{running=null;head();syncText();if(again){again=false;queueSync()}});
+  return running;
+}
+function queueSync(){clearTimeout(syncT);if(code)syncT=setTimeout(doSync,1200)}
+function syncText(){
+  $('syncIn').hidden=!!code&&!linking;$('syncOn').hidden=!code||linking;
+  $('syncS').textContent=!code?(sync==='denied'?'That code is not right. Check it and try again.':'Type your private code once on each device. After that they stay the same by themselves.')
+    :{ok:`Synced at ${new Date(syncAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}.`,busy:'Syncing…',denied:'The code was not accepted. Disconnect and type it again.',wait:'Too many tries. Wait a minute and sync again.',down:'The cloud is not answering right now. Your scratches are safe here and will sync later.',offline:'No connection. Your scratches are safe here and will sync later.'}[sync]||'';
+}
+const keepCode=()=>{try{code?localStorage.setItem(CODE,code):localStorage.removeItem(CODE)}catch(e){}};
+$('link').onclick=async()=>{
+  const c=$('code').value.trim();if(!c){$('code').focus();return}
+  if(linking)return;
+  linking=true;if(running)await running;
+  code=c;await doSync();linking=false;
+  if(sync==='denied'){code='';head();syncText();$('code').select()}
+  else{$('code').value='';keepCode();syncText();$('syncNow').focus()}
+};
+$('code').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('link').click()}};
+$('syncNow').onclick=doSync;
+$('unlink').onclick=()=>{code='';sync='';clearTimeout(syncT);keepCode();head();syncText();$('link').focus()};
+document.addEventListener('visibilitychange',doSync);
+addEventListener('online',doSync);
+setInterval(()=>{if(!document.hidden)doSync()},60000);
 
-try{const o=localStorage.getItem(KEY+'-order');if(['carved','number','most'].includes(o))$('sort').value=o}catch(e){}
-load();draw();say(rest(),1);
+/* Another tab changed the wall: follow it */
+addEventListener('storage',e=>{
+  if(e.key===KEY)refresh();
+  if(e.key===CODE){code=e.newValue||'';sync='';head();doSync();syncText()}
+});
+/* Back button: the page returns as it was left */
+addEventListener('pageshow',e=>{if(e.persisted){refresh();doSync()}});
+function refresh(){load();undo.length=0;draw(0,true)}
+
+try{const o=localStorage.getItem(KEY+'-order');if(['carved','number','most'].includes(o))$('sort').value=o;code=localStorage.getItem(CODE)||''}catch(e){}
+sync=code?'busy':'';draw();say(rest(),1);sync='';doSync();
 navigator.storage?.persist?.().catch(()=>{});

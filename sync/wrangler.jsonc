@@ -1,0 +1,15 @@
+{
+  "name": "leetcode-wall-sync",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // Sites allowed to call this API, separated by commas
+  "vars": { "ORIGINS": "https://renilsonjr.github.io" },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "leetcode-wall", "database_id": "ea82f720-5701-4521-97e0-4318b368aa14" }
+  ],
+  "ratelimits": [
+    { "name": "LIMIT", "namespace_id": "70401", "simple": { "limit": 60, "period": 60 } }
+  ]
+  // The private code is a secret, never written here: npx wrangler secret put WALL_CODE
+}

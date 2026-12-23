@@ -12,9 +12,13 @@ A cozy room with a wall where every LeetCode solve leaves a scratch.
 
 ## Saving
 
-Progress saves by itself in the browser you use (`localStorage`). Nothing is sent to a server.
-To move it to another device, open **Save**, download a backup, and load it on the other device.
-Clearing the browser's site data erases the wall, so keep a backup.
+Progress saves by itself in the browser you use (`localStorage`).
+
+To keep the same wall on every device, open **Save** and type your private code once on each one.
+The wall then syncs through a small Cloudflare Worker with a D1 database. It keeps working offline and syncs when the connection returns.
+Without a code, nothing leaves the browser.
+
+You can also download a backup file and load it later.
 
 ## Run it locally
 
@@ -30,4 +34,16 @@ Then open http://localhost:8000.
 
 - `index.html`: the page and the room drawing
 - `style.css`: layout, colors, animation, phone and desktop sizes
-- `app.js`: carving, tallies, undo, saving and backups
+- `app.js`: carving, tallies, undo, calendar, saving, sync and backups
+- `sync/`: the Cloudflare Worker and database table behind sync
+
+## Deploy the sync service
+
+```bash
+cd sync
+npx wrangler d1 execute leetcode-wall --remote --file schema.sql
+npx wrangler deploy
+npx wrangler secret put WALL_CODE
+```
+
+`WALL_CODE` is the private code, at least 12 characters. It is stored only in Cloudflare and on your devices.
