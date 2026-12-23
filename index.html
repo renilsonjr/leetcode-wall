@@ -10,10 +10,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
-<video id="room" src="room.mp4" poster="room.jpg" muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
+<video id="room" muted autoplay loop playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
+<button id="fire" type="button" aria-label="Pause the room"></button>
 <main id="wall">
   <header>
     <div><h1>Leetcode wall</h1><p id="past" hidden><span id="when" role="status"></span> <button id="back" type="button">Back to today</button></p></div>
@@ -68,6 +69,6 @@
   <input id="file" type="file" accept=".json,application/json" hidden>
 </dialog>
 
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

@@ -216,9 +216,15 @@ $('carve').onsubmit=e=>{
   $('num').value='';scratch(n);
 };
 
-/* The room moves, unless you asked for less motion */
-{const less=matchMedia('(prefers-reduced-motion:reduce)'),go=()=>{const v=$('room');if(less.matches)v.pause();else v.play().catch(()=>{})};
-go();less.addEventListener('change',go);document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()})}
+/* The room moves. Tap the fire to hold it still. Where the browser blocks autoplay, the first touch starts it */
+{const v=$('room'),tall=matchMedia('(max-aspect-ratio:3/4)'),STILL=KEY+'-still';
+let still=false;try{still=!!localStorage.getItem(STILL)}catch{}
+const go=()=>{$('fire').setAttribute('aria-label',still?'Start the room':'Pause the room');if(still)v.pause();else if(v.paused)v.play().catch(()=>{})};
+const pick=()=>{v.src=tall.matches?'room-tall.mp4':'room.mp4';go()};
+v.muted=true;pick();tall.addEventListener('change',pick);
+$('fire').onclick=()=>{still=v.paused?false:true;try{still?localStorage.setItem(STILL,'1'):localStorage.removeItem(STILL)}catch{}go()};
+for(const e of['touchend','click','keydown'])document.addEventListener(e,x=>{if(x.target!==$('fire'))go()},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()})}
 
 /* Calendar: a day counts as studied if it has a scratch or was marked by hand */
 let month=null;
