@@ -75,10 +75,20 @@ function draw(fresh){
   $('calM').textContent=long(k,{month:'short'}).toUpperCase();$('calD').textContent=+k.slice(8);
   $('calB').setAttribute('aria-label','Calendar, showing '+name);
   head();
+  fit();
   $('undo').disabled=!undo.length;
   if(open)card();
   if($('cal').open)calendar();
 }
+/* Scratches grow with the room. A busy day takes a taller piece of wall, then shrinks them, then scrolls */
+function fit(){
+  const ul=$('marks'),u=$('room').clientWidth/1280,full=()=>ul.scrollHeight>ul.clientHeight+1;
+  for(const k of[u,u*.9,u*.8,u*.7,1,.9,.82,.75].filter(k=>k>=.75&&k<=Math.max(1,u)).sort((a,b)=>b-a)){
+    ul.style.setProperty('--k',k);
+    for(const many of[false,true]){ul.classList.toggle('many',many);if(!full())return}
+  }
+}
+addEventListener('resize',fit);
 /* Show another day */
 function visit(k){view=k===today()?'':k;draw();$('marks').scrollTop=0}
 /* Midnight passed with the page open */
@@ -206,14 +216,9 @@ $('carve').onsubmit=e=>{
   $('num').value='';scratch(n);
 };
 
-/* Scenery */
-{const r=rng(4);
-$('snow').innerHTML=Array.from({length:26},()=>{const d=5+r()*6;return`<circle class="flake" cx="${f(r()*230)}" cy="${f(r()*20)}" r="${f(1+r()*1.8)}" style="animation-duration:${f(d)}s;animation-delay:-${f(r()*d)}s"/>`}).join('');
-$('boards').innerHTML=Array.from({length:30},(_,i)=>`<path d="M${i*60+30} 0v268"/>`).join('');
-let b='';for(let y=0;y<12;y++)for(let x=-1;x<7;x++){const l=Math.max(724,724+x*60+(y%2)*30),e=Math.min(1076,724+x*60+(y%2)*30+55);if(e-l>4)b+=`<path d="M${l} ${y*24+3}H${e}v19H${l}z" fill="${['#a8573c','#b9664a','#96492f','#c17455'][r()*4|0]}"/>`}
-$('bricks').innerHTML=b;
-let k='';for(const base of[180,310]){let x=1352;while(x<1618){const w=12+r()*17,h=56+r()*34;k+=`<path d="M${f(x)} ${f(base-h)}h${f(w)}V${base}h${f(-w)}z" fill="${['#d9a441','#2f6a6c','#b8433a','#efd6b0','#6f3a52','#e07b43'][r()*6|0]}"/><path d="M${f(x)} ${f(base-h+10)}h${f(w)}v4h${f(-w)}z" fill="#2b120b55"/>`;x+=w+2+(r()<.12?22:0)}}
-$('books').innerHTML=k;}
+/* The room moves, unless you asked for less motion */
+{const less=matchMedia('(prefers-reduced-motion:reduce)'),go=()=>{const v=$('room');if(less.matches)v.pause();else v.play().catch(()=>{})};
+go();less.addEventListener('change',go);document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()})}
 
 /* Calendar: a day counts as studied if it has a scratch or was marked by hand */
 let month=null;

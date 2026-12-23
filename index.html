@@ -4,15 +4,16 @@
 <meta charset="utf-8">
 <title>Leetcode scratch wall</title>
 <meta name="description" content="A cozy wall for tracking LeetCode practice. Carve a problem number and add a scratch every time you solve it.">
-<meta name="theme-color" content="#5f281f">
+<meta name="theme-color" content="#2b1710">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Averia+Libre:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
+<video id="room" src="room.mp4" poster="room.jpg" muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
 <main id="wall">
   <header>
     <div><h1>Leetcode wall</h1><p id="past" hidden><span id="when" role="status"></span> <button id="back" type="button">Back to today</button></p></div>
@@ -29,22 +30,6 @@
   </header>
   <ul id="marks" aria-label="Problems on the wall"></ul>
 
-  <svg id="window" viewBox="0 0 230 300" aria-hidden="true">
-    <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#243a63"/><stop offset="1" stop-color="#6d7fa6"/></linearGradient><clipPath id="pane"><path d="M22 288V110a93 93 0 0 1 186 0v178z"/></clipPath></defs>
-    <path d="M12 294V110a103 103 0 0 1 206 0v184z" fill="#4a2616"/>
-    <g clip-path="url(#pane)"><path d="M0 0h230v300H0z" fill="url(#sky)"/><circle cx="154" cy="82" r="19" fill="#fbeecb"/><path d="M0 226q60-44 118-16t112-14v104H0z" fill="#a9b7d3"/><path d="M52 246l18-54 18 54zM76 256l22-70 22 70z" fill="#2e4666"/><path d="M0 262q80-30 230-6v44H0z" fill="#e6ecf6"/><g id="snow" fill="#fff"></g></g>
-    <path d="M115 18v272M20 150h190M20 222h190" stroke="#5d321d" stroke-width="8"/>
-    <path d="M0 286h230v14H0z" fill="#8a5230"/><path d="M0 286h230v4H0z" fill="#c5854f"/>
-  </svg>
-
-  <svg class="decor" style="left:clamp(10px,4vw,56px)" width="132" height="84" viewBox="0 0 132 84" aria-hidden="true">
-    <path d="M4 36h20v48H4zM30 18h20v66H30zM56 48h20v36H56z" fill="#ffe9c7"/><path d="M4 36h6v48H4zM30 18h6v66h-6zM56 48h6v36h-6z" fill="#e8b98a"/>
-    <path d="M14 14q9 12 0 20-9-8 0-20zM40-4q9 12 0 20-9-8 0-20zM66 26q9 12 0 20-9-8 0-20z" fill="#ffb54a"/><path d="M14 23q4 6 0 10-4-4 0-10zM40 5q4 6 0 10-4-4 0-10zM66 35q4 6 0 10-4-4 0-10z" fill="#fff6d8"/>
-  </svg>
-  <svg class="decor r" style="right:clamp(10px,4vw,56px)" width="150" height="70" viewBox="0 0 150 70" aria-hidden="true">
-    <path d="M0 56h92v14H0z" fill="#2f5560"/><path d="M8 43h78v13H8z" fill="#d99a3d"/><path d="M3 31h80v12H3z" fill="#3d1f2e"/><path d="M78 58h14v10H78zM74 45h12v9H74zM72 33h11v8H72z" fill="#f8e2c4"/>
-    <path d="M104 34h32v36h-32z" fill="#f0e2cf"/><path d="M104 34h9v36h-9z" fill="#c9ab8b"/><path d="M136 42q13 0 13 10t-13 10" fill="none" stroke="#f0e2cf" stroke-width="5"/><path d="M114 28q-6-8 0-14t0-13M126 28q-6-8 0-14t0-13" fill="none" stroke="#fff0dc66" stroke-width="3" stroke-linecap="round"/>
-  </svg>
 </main>
 
 <form id="carve" autocomplete="off">
@@ -54,59 +39,6 @@
   <button class="plain" id="undo" type="button" disabled>Undo</button>
   <p id="say" role="status"></p>
 </form>
-
-<svg id="room" viewBox="0 0 1800 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-  <defs>
-    <radialGradient id="heat" cx=".5" cy=".55" r=".5"><stop stop-color="#ff9a42" stop-opacity=".75"/><stop offset="1" stop-color="#ff7a2e" stop-opacity="0"/></radialGradient>
-    <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#5a2e1b"/><stop offset="1" stop-color="#7a4427"/></linearGradient>
-    <linearGradient id="chair" x2="1"><stop stop-color="#1f4a4d"/><stop offset="1" stop-color="#3f7c78"/></linearGradient>
-    <linearGradient id="hole" x2="0" y2="1"><stop stop-color="#170806"/><stop offset="1" stop-color="#7a2a12"/></linearGradient>
-    <clipPath id="mouth"><path d="M786 292V128q114-66 228 0v164z"/></clipPath>
-  </defs>
-  <path d="M0 0h1800v360H0z" fill="#5c271e"/>
-  <g id="boards" stroke="#451a14" stroke-width="4"></g>
-  <path d="M0 268h1800v24H0z" fill="#6b3d25"/><path d="M0 268h1800v4H0z" fill="#a86a3e"/>
-  <path d="M0 290h1800v70H0z" fill="url(#floor)"/><path d="M0 312h1800M0 336h1800" stroke="#43200f" stroke-width="2"/><path d="M210 290v22M520 312v24M330 336v24M1250 290v22M1420 312v24M1110 336v24M1650 336v24" stroke="#43200f" stroke-width="2"/>
-  <ellipse cx="900" cy="230" rx="560" ry="230" fill="url(#heat)"/>
-
-  <!-- fireplace -->
-  <path d="M720 0h360v294H720z" fill="#c9a183"/><g id="bricks"></g>
-  <path d="M772 294V120q128-76 256 0v174z" fill="#8c5a43"/><path d="M786 292V128q114-66 228 0v164z" fill="url(#hole)"/>
-  <g clip-path="url(#mouth)">
-    <ellipse cx="900" cy="280" rx="130" ry="110" fill="url(#heat)"/>
-    <path class="fl" d="M820 284q-22-50 14-84 2 26 18 30 2-58 48-94-4 46 28 64 10-12 8-30 48 50 34 114z" fill="#ed5a24"/>
-    <path class="fl f2" d="M842 284q-14-34 12-58 4 18 14 20 4-36 34-62-2 34 20 50 8-8 8-20 30 34 18 70z" fill="#ff9a32"/>
-    <path class="fl f3" d="M868 284q-10-24 10-40 4 10 8 10 4-20 18-36 0 24 12 32 8 14 2 34z" fill="#ffe391"/>
-    <path d="M826 270l140 14-2 16-140-12zM976 268l-136 16 2 16 136-14z" fill="#4a2414"/><circle cx="826" cy="279" r="9" fill="#a8653a"/><circle cx="977" cy="277" r="9" fill="#a8653a"/>
-  </g>
-  <path d="M690 288h420v18H690z" fill="#e0bd9d"/><path d="M690 300h420v8H690z" fill="#9a6c52"/>
-
-  <!-- rug -->
-  <ellipse cx="900" cy="338" rx="300" ry="24" fill="#d9a441"/><ellipse cx="900" cy="338" rx="268" ry="18" fill="#9c2f35"/><ellipse cx="900" cy="338" rx="214" ry="12" fill="none" stroke="#f3cf8a" stroke-width="4" stroke-dasharray="14 10"/>
-
-  <!-- armchair -->
-  <ellipse cx="540" cy="330" rx="150" ry="13" fill="#2b120b88"/>
-  <path d="M436 312h16v20h-16zM628 312h16v20h-16z" fill="#3a1c0f"/>
-  <path d="M432 250V130q0-62 60-66h92q60 4 60 66v120z" fill="url(#chair)"/><path d="M462 240V138q0-40 38-42h76q38 2 38 42v102z" fill="#4b8a84"/>
-  <path d="M444 232h188v62H444z" fill="#5a9a92"/><path d="M444 262h188v52H444z" fill="#2d6062"/>
-  <path d="M404 210q0-30 28-30t28 30v104h-56z" fill="#24545a"/><path d="M616 210q0-30 28-30t28 30v104h-56z" fill="#3f7c78"/><path d="M656 186q16 8 16 26v102h-9V212q0-16-7-26z" fill="#e79a5e"/>
-  <path d="M470 62q46-10 74 0l10 150q-40 14-88 2z" fill="#e8b04a"/><path d="M473 84q42-8 73 0M471 112q42-8 77 0M469 140q46-8 81 0M467 168q46-8 85 0M466 194q46-8 87 0" fill="none" stroke="#fbe3ae" stroke-width="6"/><path d="M468 212v16M482 215v16M496 217v16M510 217v16M524 216v16M538 214v16M552 211v16" stroke="#e8b04a" stroke-width="5"/>
-
-  <!-- side table and lamp -->
-  <path d="M276 214h110v10H276z" fill="#a86a3e"/><path d="M288 224h9v104h-9zM364 224h9v104h-9z" fill="#4a2616"/>
-  <ellipse cx="331" cy="120" rx="170" ry="130" fill="url(#heat)"/><path d="M326 130h10v72h-10z" fill="#d9a441"/><path d="M308 204q23-22 46 0v10h-46z" fill="#d9a441"/><path d="M304 62h54l24 76H280z" fill="#ffd891"/><path d="M304 62h18l-14 76h-28z" fill="#fff0c4"/>
-
-  <!-- plant -->
-  <path d="M160 250q-70-40-84-128 60 26 84 100-14-92 24-158 34 76 0 158 32-66 90-80-14 78-84 108z" fill="#4f7a3f"/><path d="M164 250q-30-60-70-106M178 250q10-90 6-160M190 250q30-50 66-88" stroke="#83a856" stroke-width="4" fill="none"/><path d="M122 246h114l-14 84h-86z" fill="#e3c4a0"/><path d="M122 246h30l6 84h-22z" fill="#b98f6b"/>
-
-  <!-- log basket and cat -->
-  <path d="M1130 250l70-22 10 18-72 24zM1150 236l78 6-2 18-78-4z" fill="#8a5230"/><circle cx="1206" cy="237" r="10" fill="#e0b080"/><circle cx="1228" cy="251" r="10" fill="#e0b080"/><path d="M1118 256h124l-12 74h-100z" fill="#b57b42"/><path d="M1120 272h120M1123 290h114M1126 308h108" stroke="#7c4d25" stroke-width="5"/>
-  <g class="cat"><path d="M990 338q-8-54 58-56 66 2 60 56-60 10-118 0z" fill="#efe4d6"/><path d="M1056 283q56 4 52 55-22 6-44 6 22-28-8-61z" fill="#c9b7a4"/><path d="M984 318l2-24 14 11q10-3 19 0l13-11 3 24q0 22-26 22t-25-22z" fill="#fbf4ea"/><path d="M986 294l14 11-13 8zM1032 294l-13 11 14 8z" fill="#c98f74"/><path d="M994 320q5 5 10 0M1014 320q5 5 10 0M1006 328q3 3 6 0" stroke="#3a1c0f" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
-  <path d="M1108 334q-30 18-84 8" stroke="#c9b7a4" stroke-width="13" stroke-linecap="round" fill="none"/>
-
-  <!-- bookcase -->
-  <path d="M1330 60h330v270h-330z" fill="#4a2616"/><path d="M1344 74h302v106h-302zM1344 194h302v116h-302z" fill="#2f150d"/><path d="M1322 52h346v14h-346z" fill="#a86a3e"/><g id="books"></g>
-</svg>
 
 <dialog id="card" aria-labelledby="cardT"><button class="x" id="shut" type="button" aria-label="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="cardT"></h2><p id="cardN"></p><a id="cardL" target="_blank" rel="noopener">Find it on LeetCode</a><ul id="cardD"></ul><div><button class="plain" id="sand" type="button">Sand off last scratch</button><button class="plain" id="drop" type="button">Remove from this day</button></div></dialog>
 
@@ -136,6 +68,6 @@
   <input id="file" type="file" accept=".json,application/json" hidden>
 </dialog>
 
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

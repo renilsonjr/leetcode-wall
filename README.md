@@ -9,7 +9,7 @@ A cozy room with a wall where every LeetCode solve leaves a scratch.
 - The wall shows one day at a time, starting with today. A new day starts with a clean wall.
 - Open the calendar to see the days you studied and your streak. Pick a day to see its wall, add to it, or mark it as studied.
 - Tap a number to see its dates, open it on LeetCode, or remove scratches from that day.
-- Works on phones and desktops.
+- Works on phones and desktops. The room stays still if your device asks for less motion.
 
 ## Saving
 
@@ -33,7 +33,8 @@ Then open http://localhost:8000.
 
 ## Files
 
-- `index.html`: the page and the room drawing
+- `index.html`: the page
+- `room.mp4`, `room.jpg`: the moving room, and the still shown while it loads
 - `style.css`: layout, colors, animation, phone and desktop sizes
 - `app.js`: carving, tallies, undo, calendar, saving, sync and backups
 - `sync/`: the Cloudflare Worker and database table behind sync
