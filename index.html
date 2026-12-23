@@ -10,13 +10,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Averia+Libre:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <main id="wall">
   <header>
-    <div><h1>Leetcode wall</h1><p id="count">Every solve leaves a mark.</p></div>
-    <div class="tools"><label class="sort"><span>Order</span> <select id="sort"><option value="carved">as carved</option><option value="number">by number</option><option value="most">most scratched</option></select></label><button class="plain" id="calB" type="button">Calendar</button><button class="plain" id="save" type="button">Save</button></div>
+    <div><h1>Leetcode wall</h1><p id="past" hidden><span id="when" role="status"></span> <button id="back" type="button">Back to today</button></p></div>
+    <div class="tools">
+      <button class="pic" id="calB" type="button" title="Calendar"><svg viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M8 11h34q3 0 3 3v28q0 3-3 3H8q-3 0-3-3V14q0-3 3-3z" fill="#c9a183"/><path d="M6 8h34q3 0 3 3v28q0 3-3 3H6q-3 0-3-3V11q0-3 3-3z" fill="#fff0dc"/><path d="M6 8h34q3 0 3 3v9H3v-9q0-3 3-3z" fill="#b8433a"/>
+        <path d="M13 4v8M33 4v8" stroke="#2b120b" stroke-width="3.4" stroke-linecap="round"/><path d="M13 4v7M33 4v7" stroke="#d9a441" stroke-width="1.8" stroke-linecap="round"/>
+        <text id="calM" x="23" y="18" font-size="8.5" fill="#fff0dc"></text><text id="calD" x="23" y="38" font-size="19" fill="#2b120b"></text></svg></button>
+      <button class="pic" id="save" type="button" title="Save" aria-label="Save"><svg viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M8 7h29l8 8v27q0 3-3 3H8q-3 0-3-3V10q0-3 3-3z" fill="#1f4a4d"/><path d="M6 4h29l8 8v27q0 3-3 3H6q-3 0-3-3V7q0-3 3-3z" fill="#4b8a84"/>
+        <path d="M12 4h20v11q0 2-2 2H14q-2 0-2-2z" fill="#e3c4a0"/><path d="M24 6.5h5v8h-5z" fill="#2b120b"/><path d="M11 23h24q2 0 2 2v17H9V25q0-2 2-2z" fill="#fff0dc"/>
+        <path d="M15 28v9M20 27.5v9M25 28v9M30 27.5v9M12.5 35.5L33 29.5" stroke="#873e2f" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
   </header>
   <ul id="marks" aria-label="Problems on the wall"></ul>
 
@@ -39,8 +48,8 @@
 </main>
 
 <form id="carve" autocomplete="off">
-  <label for="num">Problem</label>
-  <input id="num" name="num" inputmode="numeric" maxlength="4" placeholder="e.g. 217" aria-describedby="say">
+  <label class="sr" for="num">Problem number</label>
+  <input id="num" name="num" inputmode="numeric" maxlength="4" placeholder="Problem #" aria-describedby="say">
   <button class="main" id="go">Carve it</button>
   <button class="plain" id="undo" type="button" disabled>Undo</button>
   <p id="say" role="status"></p>
@@ -99,7 +108,7 @@
   <path d="M1330 60h330v270h-330z" fill="#4a2616"/><path d="M1344 74h302v106h-302zM1344 194h302v116h-302z" fill="#2f150d"/><path d="M1322 52h346v14h-346z" fill="#a86a3e"/><g id="books"></g>
 </svg>
 
-<dialog id="card" aria-labelledby="cardT"><button class="x" id="shut" type="button" aria-label="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="cardT"></h2><p id="cardN"></p><a id="cardL" target="_blank" rel="noopener">Find it on LeetCode</a><ul id="cardD"></ul><div><button class="plain" id="sand" type="button">Sand off last scratch</button><button class="plain" id="drop" type="button">Remove number</button></div></dialog>
+<dialog id="card" aria-labelledby="cardT"><button class="x" id="shut" type="button" aria-label="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="cardT"></h2><p id="cardN"></p><a id="cardL" target="_blank" rel="noopener">Find it on LeetCode</a><ul id="cardD"></ul><div><button class="plain" id="sand" type="button">Sand off last scratch</button><button class="plain" id="drop" type="button">Remove from this day</button></div></dialog>
 
 <dialog id="cal" aria-label="Study calendar">
   <button class="x" id="calX" type="button" aria-label="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -108,14 +117,7 @@
     <p id="calN"></p>
     <div class="grid week" id="week" aria-hidden="true"></div>
     <div class="grid" id="days"></div>
-  </section>
-  <section>
-    <h3 id="dayT" tabindex="-1"></h3>
-    <p id="dayN"></p>
-    <ul id="dayL"></ul>
-    <div class="add"><label for="dayNum">Problem</label><input id="dayNum" inputmode="numeric" maxlength="4" placeholder="e.g. 217" autocomplete="off"><button class="main" id="dayAdd" type="button">Add</button></div>
-    <p id="dayM" role="status"></p>
-    <div><button class="plain" id="dayS" type="button"></button></div>
+    <button class="plain" id="dayS" type="button"></button>
   </section>
 </dialog>
 
@@ -134,6 +136,6 @@
   <input id="file" type="file" accept=".json,application/json" hidden>
 </dialog>
 
-<script src="app.js"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

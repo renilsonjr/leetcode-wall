@@ -6,15 +6,16 @@ A cozy room with a wall where every LeetCode solve leaves a scratch.
 
 - Type a problem number and carve it into the wall.
 - Tap under it each time you solve it again. The fifth scratch crosses the other four.
-- Tap a number to see its dates, open it on LeetCode, or remove a scratch.
-- Open **Calendar** to see the days you studied and your streak, add a problem to an earlier day, or mark a day as studied.
+- The wall shows one day at a time, starting with today. A new day starts with a clean wall.
+- Open the calendar to see the days you studied and your streak. Pick a day to see its wall, add to it, or mark it as studied.
+- Tap a number to see its dates, open it on LeetCode, or remove scratches from that day.
 - Works on phones and desktops.
 
 ## Saving
 
 Progress saves by itself in the browser you use (`localStorage`).
 
-To keep the same wall on every device, open **Save** and type your private code once on each one.
+To keep the same wall on every device, open the save icon and type your private code once on each one.
 The wall then syncs through a small Cloudflare Worker with a D1 database. It keeps working offline and syncs when the connection returns.
 Without a code, nothing leaves the browser.
 

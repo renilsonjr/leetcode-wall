@@ -35,23 +35,21 @@ function tally(n,c,fresh){
    one without an entry has been there from the start.
    Undo holds lists of [key, state before], where key is a problem number or a day. */
 const KEY='leetcode-wall',items=new Map(),els=new Map(),days=new Set(),log=new Map(),undo=[];
-const EX=[[1,7],[20,5],[121,12],[206,9],[53,4],[15,2],[200,6],[70,3],[146,1]];
-let unsaved=false,order='',open=0,sayT=0;
+/* view: the day on the wall, or '' to follow today. drawn: the day the wall shows right now */
+let unsaved=false,view='',drawn='',open=0,sayT=0;
 const plural=(n,w)=>n+' '+w+(n===1?'':w.endsWith('h')?'es':'s');
 function say(t,stay){clearTimeout(sayT);$('say').textContent=t;if(!stay)sayT=setTimeout(()=>{$('say').textContent=rest()},5000)}
-const rest=()=>unsaved?'This browser is not letting the wall save. Use Save to download a backup.':items.size?'Tap under a number each time you solve it again.':'These are example marks. Carve your first number and the wall is yours.';
+const rest=()=>unsaved?'This browser is not letting the wall save. Use Save to download a backup.':'';
 
-function sorted(){
-  const a=[...items.keys()],s=$('sort').value,g=k=>items.get(k);
-  return a.sort(s==='number'?(x,y)=>x-y:s==='most'?(x,y)=>g(y).hits.length-g(x).hits.length||x-y:(x,y)=>g(x).at-g(y).at||x-y);
-}
-function build(n,ex){
+const today=()=>dayKey(Date.now()),shown=()=>view||today();
+const hitsOn=(n,k)=>(items.get(n)?.hits||[]).filter(t=>dayKey(t)===k);
+function build(n){
   const li=document.createElement('li'),r=rng(n*13);
   li.style.setProperty('--r',f(r()*5-2.5)+'deg');li.style.setProperty('--y',f(r()*12)+'px');
   li.innerHTML='<button class="num" type="button"></button><button class="hit" type="button"><span class="tally"></span></button>';
   li.children[0].innerHTML=digits(n);
-  li.children[0].onclick=()=>ex?nudge():show(n);
-  li.children[1].onclick=()=>ex?nudge():scratch(n);
+  li.children[0].onclick=()=>show(n);
+  li.children[1].onclick=()=>scratch(n);
   return li;
 }
 function fill(li,n,c,fresh){
@@ -59,30 +57,35 @@ function fill(li,n,c,fresh){
   li.children[0].setAttribute('aria-label',`Problem ${n}, details`);
   li.children[1].setAttribute('aria-label',`Scratch problem ${n}, ${c} so far`);
 }
-function nudge(){say('That one is an example. Type your own number to start your wall.');$('num').focus()}
-function draw(fresh,resort){
-  const ul=$('marks'),empty=!items.size;
-  if(empty){
-    if(order!=='ex'){els.clear();ul.replaceChildren(...EX.map(([n,c])=>{const li=build(n,1);fill(li,n,c);return li}));order='ex'}
-  }else{
-    if(order==='ex')ul.replaceChildren();
-    for(const[n,li]of els)if(!items.has(n)){li.remove();els.delete(n)}
-    let added=false;
-    for(const[n,v]of items){
-      let li=els.get(n);
-      if(!li){li=build(n);els.set(n,li);ul.append(li);added=true;if(fresh===n)li.children[0].classList.add('new')}
-      if(+li.dataset.c!==v.hits.length||!li.dataset.c)fill(li,n,v.hits.length,fresh===n);
-    }
-    if(added||resort||order==='ex')sorted().forEach(n=>ul.append(els.get(n)));
-    order='mine';
-  }
+/* The wall holds one day: its problems in the order they were carved, with that day's scratches */
+function draw(fresh){
+  const ul=$('marks'),k=shown(),on=[...items.keys()].map(n=>[n,hitsOn(n,k)]).filter(x=>x[1].length).sort((a,b)=>a[1][0]-b[1][0]||a[0]-b[0]);
+  if(drawn!==k){els.clear();ul.replaceChildren();drawn=k}
+  const keep=new Set(on.map(x=>x[0]));
+  for(const[n,li]of els)if(!keep.has(n)){li.remove();els.delete(n)}
+  on.forEach(([n,h],i)=>{
+    let li=els.get(n);
+    if(!li){li=build(n);els.set(n,li);if(fresh===n)li.children[0].classList.add('new')}
+    if(+li.dataset.c!==h.length)fill(li,n,h.length,fresh===n);
+    if(ul.children[i]!==li)ul.insertBefore(li,ul.children[i]||null);
+  });
+  const name=long(k,{weekday:'long',month:'long',day:'numeric',year:k.slice(0,4)===today().slice(0,4)?undefined:'numeric'});
+  ul.setAttribute('aria-label','Problems on '+name);
+  $('past').hidden=!view;$('when').textContent=view?name:'';
+  $('calM').textContent=long(k,{month:'short'}).toUpperCase();$('calD').textContent=+k.slice(8);
+  $('calB').setAttribute('aria-label','Calendar, showing '+name);
   head();
   $('undo').disabled=!undo.length;
   if(open)card();
   if($('cal').open)calendar();
 }
+/* Show another day */
+function visit(k){view=k===today()?'':k;draw();$('marks').scrollTop=0}
+/* Midnight passed with the page open */
+function tick(){if(drawn!==shown())draw()}
 function head(){
-  $('count').textContent=(items.size?`${plural(total(),'scratch')} on ${plural(items.size,'problem')}`:'Every solve leaves a mark.')+(code&&sync!=='ok'&&sync!=='busy'?' · not synced':'');
+  const off=!!code&&sync!=='ok'&&sync!=='busy',t=off?'Save, not synced':'Save';
+  $('save').classList.toggle('off',off);$('save').setAttribute('aria-label',t);$('save').title=t;
 }
 function dust(li){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
@@ -160,36 +163,43 @@ function put(list,fresh){
 }
 function change(list,fresh){
   queueSync();
-  undo.push(list.map(([n])=>[n,typeof n==='string'?days.has(n):items.get(n)]));if(undo.length>50)undo.shift();
+  const u=list.map(([n])=>[n,typeof n==='string'?days.has(n):items.get(n)]);u.day=shown();
+  undo.push(u);if(undo.length>50)undo.shift();
   put(list,fresh);
 }
-/* day: leave out for right now, or 'YYYY-MM-DD' for a day you studied earlier */
-function scratch(n,day){
+/* Right now, or on the earlier day the wall is showing, after that day's last scratch */
+function scratch(n,day=view){
   const v=items.get(n),now=Date.now(),old=v?.hits||[];
-  let t=day&&day!==dayKey(now)?dayTime(day)+Math.floor(Math.random()*36e5):now;while(old.includes(t))t++;
+  let t=now;
+  if(day&&day!==dayKey(now)){
+    const last=Math.max(dayTime(day),...[...items.keys()].flatMap(x=>hitsOn(x,day)));
+    t=last+1+Math.floor(Math.random()*1000);if(dayKey(t)!==day)t=dayTime(day)+Math.floor(Math.random()*36e5);
+  }
+  while(old.includes(t))t++;
   change([[n,{hits:[...old,t].sort((a,b)=>a-b),at:v?.at||now}]],n);
-  const li=els.get(n),c=items.get(n).hits.length;
+  const li=els.get(n);if(!li)return;
   li.scrollIntoView({block:'nearest'});dust(li);
   if(unsaved)return say(rest(),1);
-  say(v?`Problem ${n}: ${plural(c,'scratch')}.`:`Problem ${n} is on the wall.`);
+  const c=hitsOn(n,shown()).length;
+  say(c>1?`Problem ${n}: ${plural(c,'scratch')}.`:`Problem ${n} is on the wall.`);
 }
+/* Take scratches off a problem. With none left, the problem goes too */
+function wipe(n,gone){const v=items.get(n),hits=v.hits.filter(t=>!gone.includes(t));change([[n,hits.length?{...v,hits}:null]])}
 
 function show(n){open=n;card();$('card').showModal()}
 function card(){
-  const v=items.get(open);if(!v){$('card').close();return}
-  $('cardT').textContent='Problem '+open;$('cardN').textContent=v.hits.length?`Solved ${plural(v.hits.length,'time')}`:'No scratches yet';
+  const v=items.get(open);if(!v||!hitsOn(open,shown()).length){$('card').close();return}
+  $('cardT').textContent='Problem '+open;$('cardN').textContent=`Solved ${plural(v.hits.length,'time')} in all`;
   $('cardL').href='https://leetcode.com/problemset/?search='+open;
   $('cardD').replaceChildren(...v.hits.map((t,i)=>{const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');a.textContent='Scratch '+(i+1);b.textContent=new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});li.append(a,b);return li}).reverse());
-  $('cardD').hidden=$('sand').disabled=!v.hits.length;
 }
 $('card').addEventListener('close',()=>{open=0});
 $('card').addEventListener('click',e=>{if(e.target===$('card'))$('card').close()});
 $('shut').onclick=()=>$('card').close();
-$('sand').onclick=()=>{const v=items.get(open);change([[open,{...v,hits:v.hits.slice(0,-1)}]])};
-$('drop').onclick=()=>{const n=open;$('card').close();change([[n,null]]);say(`Problem ${n} is off the wall. Undo brings it back.`)};
-$('undo').onclick=()=>{const u=undo.pop();if(u){put(u);say(u.length>1?'Undid the backup you loaded.':typeof u[0][0]==='string'?'Undid the last change to your calendar.':`Undid the last change to problem ${u[0][0]}.`)}};
-$('sort').onchange=()=>{draw(0,true);try{localStorage.setItem(KEY+'-order',$('sort').value)}catch(e){}};
-$('num').oninput=$('dayNum').oninput=e=>{const c=e.target.value.replace(/\D/g,'');if(c!==e.target.value)e.target.value=c};
+$('sand').onclick=()=>{const n=open;wipe(n,hitsOn(n,shown()).slice(-1));if(!hitsOn(n,shown()).length)say(`Problem ${n} is off the wall. Undo brings it back.`)};
+$('drop').onclick=()=>{const n=open;$('card').close();wipe(n,hitsOn(n,shown()));say(`Problem ${n} is off the wall. Undo brings it back.`)};
+$('undo').onclick=()=>{const u=undo.pop();if(u){view=u.day===today()?'':u.day;put(u);say(u.length>1?'Undid the backup you loaded.':typeof u[0][0]==='string'?'Undid the last change to your calendar.':`Undid the last change to problem ${u[0][0]}.`)}};
+$('num').oninput=e=>{const c=e.target.value.replace(/\D/g,'');if(c!==e.target.value)e.target.value=c};
 $('carve').onsubmit=e=>{
   e.preventDefault();const n=parseInt($('num').value,10);
   if(!n){say('Type the problem number first, like 217.');$('num').focus();return}
@@ -206,7 +216,7 @@ let k='';for(const base of[180,310]){let x=1352;while(x<1618){const w=12+r()*17,
 $('books').innerHTML=k;}
 
 /* Calendar: a day counts as studied if it has a scratch or was marked by hand */
-let month=null,day='';
+let month=null;
 const long=(k,o)=>new Date(dayTime(k)).toLocaleDateString('en-US',o);
 function byDay(){
   const m=new Map();
@@ -221,7 +231,7 @@ function streak(all){
   return n;
 }
 function calendar(){
-  const by=byDay(),all=new Set([...days,...by.keys()]),y=month.getFullYear(),m=month.getMonth(),now=dayKey(Date.now()),pre=`${y}-${two(m+1)}-`;
+  const by=byDay(),all=new Set([...days,...by.keys()]),y=month.getFullYear(),m=month.getMonth(),now=today(),day=shown(),pre=`${y}-${two(m+1)}-`;
   const here=[...all].filter(k=>k.startsWith(pre)).length,s=streak(all),at=$('days').contains(document.activeElement)&&document.activeElement.dataset.k;
   $('calT').textContent=month.toLocaleDateString('en-US',{month:'long',year:'numeric'});
   $('calN').textContent=`${plural(here,'day')} studied this month. ${s?`Streak: ${plural(s,'day')}.`:'Study today to start a streak.'}`;
@@ -234,40 +244,26 @@ function calendar(){
     b.setAttribute('aria-label',`${long(k,{month:'long',day:'numeric'})}${c?`, ${plural(c,'scratch')}`:all.has(k)?', studied':''}`);
     b.append(String(i+1));
     if(c)b.insertAdjacentHTML('beforeend',c>5?`<span>×${c}</span>`:`<svg viewBox="0 0 56 48" aria-hidden="true">${Array.from({length:c},(_,x)=>`<path class="lit" d="${mark(i+1,x)}"/>`).join('')}</svg>`);
-    b.onclick=()=>{day=k;$('dayM').textContent='';calendar()};
+    b.onclick=()=>{$('cal').close();visit(k)};
     return b;
   }));
-  if(at)($('days').querySelector(`[data-k="${at}"]`)||$('days').querySelector('[aria-pressed=true]')).focus();
-  const list=by.get(day);
-  $('dayT').textContent=(day===now?'Today, ':'')+long(day,{weekday:day===now?undefined:'long',month:'long',day:'numeric',year:day.startsWith(now.slice(0,4))?undefined:'numeric'});
-  $('dayN').textContent=list?`Solved ${plural(list.size,'problem')}`:days.has(day)?'Marked as studied':'No study on this day yet';
-  $('dayL').hidden=!list;
-  $('dayL').replaceChildren(...[...(list||[])].map(([n,c],at)=>{
-    const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('button');
-    a.textContent=`Problem ${n}`+(c>1?` ×${c}`:'');b.type='button';b.className='plain';b.textContent='−';b.setAttribute('aria-label',`Remove one scratch of problem ${n} from this day`);
-    b.onclick=()=>{const v=items.get(n),i=v.hits.findLastIndex(t=>dayKey(t)===day);change([[n,{...v,hits:v.hits.filter((_,x)=>x!==i)}]]);$('dayM').textContent=`Removed one scratch of problem ${n}.`;const left=$('dayL').querySelectorAll('button');(left[Math.min(at,left.length-1)]||$('dayT')).focus()};
-    li.append(a,b);return li;
-  }));
-  $('dayS').textContent=days.has(day)?'Unmark day':'Mark as studied';
-  $('dayS').hidden=!!list&&!days.has(day);
+  if(at)($('days').querySelector(`[data-k="${at}"]`)||$('days').querySelector('button:enabled')).focus();
+  /* a day with scratches already counts, so there is nothing to mark */
+  $('dayS').hidden=by.has(day)&&!days.has(day);
+  $('dayS').textContent=(days.has(day)?'Unmark ':'Mark ')+long(day,{month:'long',day:'numeric'})+(days.has(day)?'':' as studied');
 }
-const go=n=>{month=new Date(month.getFullYear(),month.getMonth()+n,1);const now=dayKey(Date.now()),k=dayKey(month);day=now.startsWith(k.slice(0,8))?now:k;$('dayM').textContent='';calendar()};
+const go=n=>{month=new Date(month.getFullYear(),month.getMonth()+n,1);calendar()};
 $('week').innerHTML=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<span>${d}</span>`).join('');
-$('calB').onclick=()=>{const d=new Date();month=new Date(d.getFullYear(),d.getMonth(),1);day=dayKey(d);$('dayM').textContent=$('dayNum').value='';calendar();$('cal').showModal();$('days').querySelector('[aria-pressed=true]').focus()};
+$('calB').onclick=()=>{const d=new Date(dayTime(shown()));month=new Date(d.getFullYear(),d.getMonth(),1);calendar();$('cal').showModal();$('days').querySelector('[aria-pressed=true]').focus()};
 $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
 $('calX').onclick=()=>$('cal').close();
 $('cal').addEventListener('click',e=>{if(e.target===$('cal'))$('cal').close()});
-$('dayS').onclick=()=>{const on=!days.has(day);change([[day,on]]);$('dayM').textContent=on?'Day marked as studied.':'Day unmarked.'};
-$('dayAdd').onclick=()=>{
-  const n=parseInt($('dayNum').value,10);
-  if(!n){$('dayM').textContent='Type the problem number first, like 217.';$('dayNum').focus();return}
-  $('dayNum').value='';scratch(n,day);$('dayM').textContent=unsaved?rest():`Problem ${n} added to this day.`;
-};
-$('dayNum').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('dayAdd').click()}};
+$('dayS').onclick=()=>{const k=shown();change([[k,!days.has(k)]])};
+$('back').onclick=()=>{visit(today());$('calB').focus()};
 
 /* Backup: move the wall between devices */
 const total=()=>[...items.values()].reduce((a,v)=>a+v.hits.length,0);
-const saved=()=>`Saved in this browser: ${plural(total(),'scratch')} on ${plural(items.size,'problem')}, ${plural(studied().size,'day')} studied.`;
+const saved=()=>`Saved in this browser: ${plural(total(),'scratch')} on ${plural([...items.values()].filter(v=>v.hits.length).length,'problem')}, ${plural(studied().size,'day')} studied.`;
 $('save').onclick=()=>{
   const any=items.size||days.size;if(any)save();
   $('keepM').textContent='';$('down').disabled=!any;
@@ -321,7 +317,7 @@ async function syncOnce(){
     if(cloud.data)apply(merge(wall(),unpack(cloud.data)));
     save();
     const now=pack(),text=JSON.stringify(now);
-    if(text!==was){undo.length=0;draw(0,true);say('Your wall was updated from another device.')}
+    if(text!==was){undo.length=0;draw();say('Your wall was updated from another device.')}
     if(text===JSON.stringify(cloud.data)||await call('PUT',{rev:cloud.rev,data:now}))return;
     if(code!==mine)return;
   }
@@ -357,9 +353,9 @@ $('link').onclick=async()=>{
 $('code').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('link').click()}};
 $('syncNow').onclick=doSync;
 $('unlink').onclick=()=>{code='';sync='';clearTimeout(syncT);keepCode();head();syncText();$('link').focus()};
-document.addEventListener('visibilitychange',doSync);
+document.addEventListener('visibilitychange',()=>{tick();doSync()});
 addEventListener('online',doSync);
-setInterval(()=>{if(!document.hidden)doSync()},60000);
+setInterval(()=>{if(!document.hidden){tick();doSync()}},60000);
 
 /* Another tab changed the wall: follow it */
 addEventListener('storage',e=>{
@@ -368,8 +364,8 @@ addEventListener('storage',e=>{
 });
 /* Back button: the page returns as it was left */
 addEventListener('pageshow',e=>{if(e.persisted){refresh();doSync()}});
-function refresh(){load();undo.length=0;draw(0,true)}
+function refresh(){load();undo.length=0;draw()}
 
-try{const o=localStorage.getItem(KEY+'-order');if(['carved','number','most'].includes(o))$('sort').value=o;code=localStorage.getItem(CODE)||''}catch(e){}
+try{code=localStorage.getItem(CODE)||''}catch(e){}
 sync=code?'busy':'';draw();say(rest(),1);sync='';doSync();
 navigator.storage?.persist?.().catch(()=>{});
