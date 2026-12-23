@@ -7,6 +7,7 @@ A cozy room with a wall where every LeetCode solve leaves a scratch.
 - Type a problem number and carve it into the wall.
 - Tap under it each time you solve it again. The fifth scratch crosses the other four.
 - Tap a number to see its dates, open it on LeetCode, or remove a scratch.
+- Open **Calendar** to see the days you studied and your streak, add a problem to an earlier day, or mark a day as studied.
 - Works on phones and desktops.
 
 ## Saving

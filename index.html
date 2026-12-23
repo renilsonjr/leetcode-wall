@@ -16,7 +16,7 @@
 <main id="wall">
   <header>
     <div><h1>Leetcode wall</h1><p id="count">Every solve leaves a mark.</p></div>
-    <div class="tools"><label class="sort"><span>Order</span> <select id="sort"><option value="carved">as carved</option><option value="number">by number</option><option value="most">most scratched</option></select></label><button class="plain" id="save" type="button">Save</button></div>
+    <div class="tools"><label class="sort"><span>Order</span> <select id="sort"><option value="carved">as carved</option><option value="number">by number</option><option value="most">most scratched</option></select></label><button class="plain" id="calB" type="button">Calendar</button><button class="plain" id="save" type="button">Save</button></div>
   </header>
   <ul id="marks" aria-label="Problems on the wall"></ul>
 
@@ -100,6 +100,23 @@
 </svg>
 
 <dialog id="card" aria-labelledby="cardT"><h2 id="cardT"></h2><p id="cardN"></p><a id="cardL" target="_blank" rel="noopener">Find it on LeetCode</a><ul id="cardD"></ul><div><button class="plain" id="sand" type="button">Sand off last scratch</button><button class="plain" id="drop" type="button">Remove number</button><button class="main" id="shut" type="button">Close</button></div></dialog>
+
+<dialog id="cal" aria-label="Study calendar">
+  <section>
+    <div class="month"><button class="plain" id="prev" type="button" aria-label="Previous month">‹</button><h2 id="calT" aria-live="polite"></h2><button class="plain" id="next" type="button" aria-label="Next month">›</button></div>
+    <p id="calN"></p>
+    <div class="grid week" id="week" aria-hidden="true"></div>
+    <div class="grid" id="days"></div>
+  </section>
+  <section>
+    <h3 id="dayT"></h3>
+    <p id="dayN"></p>
+    <ul id="dayL"></ul>
+    <div class="add"><label for="dayNum">Problem</label><input id="dayNum" inputmode="numeric" maxlength="4" placeholder="e.g. 217" autocomplete="off"><button class="main" id="dayAdd" type="button">Add</button></div>
+    <p id="dayM" role="status"></p>
+    <div><button class="plain" id="dayS" type="button"></button><button class="plain" id="calX" type="button">Close</button></div>
+  </section>
+</dialog>
 
 <dialog id="keep" aria-labelledby="keepT">
   <h2 id="keepT">Your progress</h2>
