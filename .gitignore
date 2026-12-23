@@ -1,0 +1,24 @@
+# macOS / Windows
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Dependencies and builds (none today, here for later)
+node_modules/
+dist/
+build/
+
+# Secrets and logs
+.env
+.env.*
+*.log
+
+# Personal progress backups downloaded from the site
+leetcode-wall-*.json
+
+# Local tools
+.claude/
