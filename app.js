@@ -199,9 +199,17 @@ function wipe(n,gone){const v=items.get(n),hits=v.hits.filter(t=>!gone.includes(
 function show(n){open=n;card();$('card').showModal()}
 function card(){
   const v=items.get(open);if(!v||!hitsOn(open,shown()).length){$('card').close();return}
-  $('cardT').textContent='Problem '+open;$('cardN').textContent=`Solved ${plural(v.hits.length,'time')} in all`;
+  $('cardT').textContent='Problem '+open;
   $('cardL').href='https://leetcode.com/problemset/?search='+open;
-  $('cardD').replaceChildren(...v.hits.map((t,i)=>{const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');a.textContent='Scratch '+(i+1);b.textContent=new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});li.append(a,b);return li}).reverse());
+  /* newest day first, each with its own scratches */
+  const by=new Map();for(const t of v.hits){const k=dayKey(t);by.set(k,(by.get(k)||0)+1)}
+  $('cardN').textContent=`${plural(v.hits.length,'scratch')} on ${plural(by.size,'day')}`;
+  $('cardD').replaceChildren(...[...by].reverse().map(([k,c])=>{
+    const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');
+    a.textContent=long(k,{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+    b.setAttribute('role','img');b.setAttribute('aria-label',plural(c,'scratch'));
+    b.innerHTML=Array.from({length:Math.ceil(c/5)},(_,g)=>`<svg viewBox="0 0 56 48" aria-hidden="true">${Array.from({length:Math.min(5,c-g*5)},(_,i)=>`<path d="${mark(open,g*5+i)}"/>`).join('')}</svg>`).join('');
+    li.append(a,b);return li}));
 }
 $('card').addEventListener('close',()=>{open=0});
 $('card').addEventListener('click',e=>{if(e.target===$('card'))$('card').close()});
@@ -249,7 +257,7 @@ function calendar(){
   $('next').disabled=now.startsWith(pre);
   $('days').replaceChildren(...Array.from({length:new Date(y,m+1,0).getDate()},(_,i)=>{
     const k=pre+two(i+1),b=document.createElement('button'),c=[...(by.get(k)?.values()||[])].reduce((a,x)=>a+x,0);
-    b.type='button';b.dataset.k=k;b.disabled=k>now;b.className=(all.has(k)?'did ':'')+(k===now?'today':'');
+    b.type='button';b.dataset.k=k;b.disabled=k>now;b.className='day '+(all.has(k)?'did ':'')+(k===now?'today':'');
     if(!i)b.style.gridColumnStart=month.getDay()+1;
     b.setAttribute('aria-pressed',k===day);
     b.setAttribute('aria-label',`${long(k,{month:'long',day:'numeric'})}${c?`, ${plural(c,'scratch')}`:all.has(k)?', studied':''}`);

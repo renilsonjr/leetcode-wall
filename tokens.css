@@ -1,0 +1,21 @@
+/* Leetcode wall: every color, size and shadow the site uses. The design library holds the same list */
+:root{
+  /* plaster and scratches */
+  --deep:#2b1710;--wall:#873e2f;--cut:#ffe2ad;--gouge:#34140a;--text:#fff0d2;
+  /* wood */
+  --well:#1d100b;--wood-line:#a98458;--wood-text:#d3b48c;
+  /* paper */
+  --paper:#f6e3c0;--paper-light:#fff6e6;--ink:#2b120b;--ink-soft:#6b4a39;--rule:#c9ac85;--link:#8a2f1c;
+  /* brass, and the red of the calendar */
+  --ember:#f4c465;--ember-light:#ffdc92;--ember-dark:#a8712b;--red:#b8433a;--cream:#fff0dc;
+  /* spacing */
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;
+  /* corners */
+  --r-sm:6px;--r-md:8px;--r-lg:14px;
+  /* shadows */
+  --lift:0 1px 0 #fff3d1 inset,0 -2px 0 #a8712b inset,0 2px 5px #1b0a0680;
+  --sunk:inset 0 2px 6px #000000aa,0 1px 0 #ffe2ad26;
+  --hang:0 2px 3px #1b0a0699,0 26px 60px #1b0a06cc;
+  /* motion */
+  --quick:.12s;--soft:.15s;
+}

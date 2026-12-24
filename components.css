@@ -1,0 +1,97 @@
+/* Leetcode wall: the pieces. Shared by the site and the design library; positions in the room live in style.css */
+.ico{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid var(--ember);outline-offset:3px}
+
+/* scratches in the plaster */
+.num,.hit{display:block;min-width:76px;min-height:44px;padding:4px;border:0;border-radius:var(--r-sm);background:none;text-align:left;cursor:pointer}
+.num svg,.hit svg{display:block;overflow:visible;filter:drop-shadow(0 0 5px #ff9a3c8c)}
+.tally{display:flex;flex-wrap:wrap;gap:8px 14px;max-width:212px}
+.lit{fill:var(--cut)}.dk{fill:var(--gouge)}
+.ghost{opacity:.16;transition:opacity var(--soft)}
+.hit:focus-visible .ghost{opacity:.5}
+.num .lit{transition:fill var(--quick) ease-out}
+@media(hover:hover){.hit:hover .ghost{opacity:.5}.num:hover .lit{fill:#fff}}
+
+/* the painted icons in the header */
+.pic{position:relative;width:58px;height:58px;padding:3px;border:0;border-radius:var(--r-md);background:none;cursor:pointer}
+.pic svg{display:block;width:100%;height:100%;filter:drop-shadow(0 3px 4px #1b0a06aa);transition:scale var(--soft) ease-out}
+.pic:active svg{scale:.96}
+@media(hover:hover){.pic:hover{background:#ffe2ad1f}}
+.pic text{font-family:inherit;font-weight:700;text-anchor:middle}
+/* not synced yet */
+.pic.off::after{content:"";position:absolute;top:2px;right:2px;width:14px;height:14px;border:3px solid var(--deep);border-radius:50%;background:var(--ember)}
+
+/* buttons: main is a brass plate, plain is quiet, on wood or on paper */
+.main,.plain{height:46px;padding:0 18px;border:0;border-radius:var(--r-sm);font-weight:700;cursor:pointer}
+.main,.plain,.x{transition:scale var(--soft) ease-out,background-color var(--quick) ease-out}
+.main:active:enabled,.plain:active:enabled,.x:active{scale:.96}
+.main{background:linear-gradient(var(--ember-light),var(--ember) 45%);color:var(--ink);box-shadow:var(--lift);text-shadow:0 1px 0 #ffe9b8}
+.plain{background:#1d100bd9;border:1px solid #e8cfa399;color:var(--text)}
+.main:disabled,.plain:disabled{opacity:.5;cursor:default}
+.paper .plain{background:none;border-color:#2b120b99;color:var(--ink)}
+.x{position:absolute;top:12px;right:12px;z-index:1;width:44px;height:44px;padding:10px;border:0;border-radius:var(--r-md);background:none;color:inherit;cursor:pointer}
+/* only where a pointer can hover, so a tap never leaves a button looking stuck */
+@media(hover:hover){.main:hover:enabled{background:linear-gradient(#ffe9b8,#ffd685 45%)}.plain:hover:enabled{background:#38200f}.paper .plain:hover:enabled,.x:hover{background:#2b120b14}}
+
+/* fields: a slot cut in the plank, or a line on paper */
+.field{height:46px;padding:0 14px;border:1px solid var(--wood-line);border-radius:var(--r-sm);background:var(--well);color:var(--text);box-shadow:var(--sunk);font-size:19px}
+.field::placeholder{color:var(--wood-text);opacity:1}
+.paper .field{border-color:#2b120b99;background:var(--paper-light);color:var(--ink);box-shadow:none;font-size:17px}
+.paper .field::placeholder{color:var(--ink-soft)}
+
+/* a slip of paper that says what just happened */
+.note{width:max-content;max-width:min(420px,100vw - 32px);margin:0;padding:7px 16px;border-radius:3px;background:url(paper.jpg);color:var(--ink);box-shadow:0 3px 10px #1b0a0699;text-align:center;font-size:16px;font-weight:700;rotate:-.6deg}
+
+/* paper: everything that opens over the room */
+.paper{color-scheme:light;scrollbar-color:#2b120b66 transparent;background:url(paper.jpg) padding-box;color:var(--ink);box-shadow:var(--hang);overflow:auto}
+.paper :focus-visible{outline-color:var(--link)}
+.paper h2{margin:0;font-size:32px;line-height:1.05}
+.paper h3{margin:18px 0 0;font-size:20px;line-height:1.2}
+.paper p{margin:6px 0 0}
+.paper a{display:inline-block;padding:11px 0;border-radius:var(--r-sm);color:var(--link);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:var(--s2)}
+
+/* a framed print, like the ones already on the wall */
+.print{width:min(396px,calc(100vw - 24px));max-height:min(590px,88vh);padding:var(--s5);border:15px solid #5b3722;border-image:url(frame.png) 32 stretch}
+.print h2{padding-right:44px}
+.print .row{margin-top:10px}.print .row .plain{flex:1 1 auto}
+@media(max-width:400px){.print{border-width:11px;padding:var(--s4)}}
+
+/* the days a problem was solved, each with its scratches in ink */
+.log{margin:4px 0 16px;padding:0;list-style:none;max-height:min(232px,34vh);overflow:auto;border-block:1px solid var(--rule)}
+.log li{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);min-height:44px;padding:4px 2px}
+.log li+li{border-top:1px solid #c9ac8580}
+.log li span:last-child{display:flex;flex-wrap:wrap;justify-content:end;gap:2px 8px}
+.log svg{width:35px;height:30px;overflow:visible}.log path{fill:var(--wall)}
+
+/* the calendar: the one from the header, taken off the wall */
+.sheet{width:min(400px,calc(100vw - 16px));max-width:none;max-height:calc(100% - 16px);padding:0;border:0;border-radius:var(--r-lg)}
+.month{position:relative;display:flex;align-items:center;justify-content:space-between;gap:var(--s2);padding:22px 60px 8px 12px;background:linear-gradient(#bd453b,var(--red) 60%,#a63a32);color:var(--cream)}
+/* two rings hold it up */
+.month::before,.month::after{content:"";position:absolute;inset:0 0 auto;height:18px;pointer-events:none;background-position:25% 0,75% 0;background-size:20px 18px;background-repeat:no-repeat}
+.month::before{--h:radial-gradient(circle at 50% 11px,#4d150f 0 5px,#0000 5.6px);background-image:var(--h),var(--h)}
+.month::after{--h:linear-gradient(90deg,#0000 7px,#8d5d1f 7px,#ffdc92 9px,#d9a441 11px,#8d5d1f 13px,#0000 13px);height:12px;background-image:var(--h),var(--h)}
+.sheet .month h2{font-size:24px;text-align:center}
+.sheet .month .plain,.sheet .x{flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;border:0;color:var(--cream)}
+.sheet .month .plain:disabled{opacity:.45}
+.sheet .x{top:22px}
+@media(hover:hover){.sheet .month .plain:hover:enabled,.sheet .x:hover{background:#4d150f59}}
+.sheet .month .plain:focus-visible,.sheet .x:focus-visible{outline-color:var(--cream);outline-offset:-3px}
+.page{padding:var(--s3)}
+.page p{margin:0;text-align:center}
+.page>.plain{width:100%;margin-top:var(--s3)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--s1);margin-top:var(--s2)}
+.week{padding-bottom:4px;border-bottom:1px solid var(--rule)}
+.week span{text-align:center;font-size:14px;font-weight:700;color:var(--ink-soft)}
+.day{position:relative;height:50px;padding:3px 0 0;border:0;border-radius:var(--r-md);background:none;color:var(--ink);display:grid;justify-items:center;align-content:start;font-size:16px;line-height:1.2;cursor:pointer}
+@media(hover:hover){.day:hover:enabled:not(.did){background:#2b120b14}}
+/* a studied day is a piece of the wall */
+.day.did{background:linear-gradient(#94462f,#7a3626);color:var(--text);font-weight:700;box-shadow:inset 0 1px 0 #ffffff2e,0 1px 2px #2b120b80}
+.day.today{box-shadow:inset 0 0 0 3px var(--ember-dark)}
+.day.did.today{box-shadow:inset 0 0 0 3px var(--ember),0 1px 2px #2b120b80}
+.day[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+.day:focus-visible{outline:3px solid var(--link);outline-offset:1px}
+.day:disabled{opacity:.4;cursor:default}
+.day svg{height:23px;width:28px;overflow:visible}
+@media(min-width:780px){.sheet{width:440px}.page{padding:var(--s4) var(--s5) var(--s5)}}
+@media(max-width:360px){.paper h2{font-size:26px}.sheet .month h2{font-size:20px}}

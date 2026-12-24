@@ -6,11 +6,15 @@
 <meta name="description" content="A cozy wall for tracking LeetCode practice. Carve a problem number and add a scratch every time you solve it.">
 <meta name="theme-color" content="#2b1710">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="site.webmanifest">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="tokens.css?v=6">
+<link rel="stylesheet" href="components.css?v=6">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <video id="room" muted autoplay loop playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
@@ -35,40 +39,42 @@
 
 <form id="carve" autocomplete="off">
   <label class="sr" for="num">Problem number</label>
-  <input id="num" name="num" inputmode="numeric" maxlength="4" placeholder="Problem #" aria-describedby="say">
+  <input class="field" id="num" name="num" inputmode="numeric" maxlength="4" placeholder="Problem #" aria-describedby="say">
   <button class="main" id="go">Carve it</button>
   <button class="plain" id="undo" type="button" disabled>Undo</button>
-  <p id="say" role="status"></p>
+  <p class="note" id="say" role="status"></p>
 </form>
 
-<dialog id="card" aria-labelledby="cardT"><button class="x" id="shut" type="button" aria-label="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="cardT"></h2><p id="cardN"></p><a id="cardL" target="_blank" rel="noopener">Find it on LeetCode</a><ul id="cardD"></ul><div><button class="plain" id="sand" type="button">Sand off last scratch</button><button class="plain" id="drop" type="button">Remove from this day</button></div></dialog>
+<dialog class="paper print" id="card" aria-labelledby="cardT"><button class="x" id="shut" type="button" aria-label="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="cardT"></h2><p id="cardN"></p><a id="cardL" target="_blank" rel="noopener">Find it on LeetCode</a><ul class="log" id="cardD"></ul><div class="row"><button class="plain" id="sand" type="button">Sand off last scratch</button><button class="plain" id="drop" type="button">Remove from this day</button></div></dialog>
 
-<dialog id="cal" aria-label="Study calendar">
+<dialog class="paper sheet" id="cal" aria-label="Study calendar">
   <button class="x" id="calX" type="button" aria-label="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <section>
     <div class="month"><button class="plain" id="prev" type="button" aria-label="Previous month"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><h2 id="calT" aria-live="polite"></h2><button class="plain" id="next" type="button" aria-label="Next month"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button></div>
+    <div class="page">
     <p id="calN"></p>
     <div class="grid week" id="week" aria-hidden="true"></div>
     <div class="grid" id="days"></div>
     <button class="plain" id="dayS" type="button"></button>
+    </div>
   </section>
 </dialog>
 
-<dialog id="keep" aria-labelledby="keepT">
+<dialog class="paper print" id="keep" aria-labelledby="keepT">
   <button class="x" id="keepX" type="button" aria-label="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <h2 id="keepT">Your progress</h2>
   <p id="keepS"></p>
   <h3>Same wall on every device</h3>
   <p id="syncS" role="status"></p>
-  <div id="syncIn"><input id="code" type="password" autocomplete="off" aria-label="Your private code" placeholder="Your private code"><button class="main" id="link" type="button">Connect</button></div>
-  <div id="syncOn"><button class="main" id="syncNow" type="button">Sync now</button><button class="plain" id="unlink" type="button">Disconnect this device</button></div>
+  <div class="row" id="syncIn"><input class="field" id="code" type="password" autocomplete="off" aria-label="Your private code" placeholder="Your private code"><button class="main" id="link" type="button">Connect</button></div>
+  <div class="row" id="syncOn"><button class="main" id="syncNow" type="button">Sync now</button><button class="plain" id="unlink" type="button">Disconnect this device</button></div>
   <h3>Backup file</h3>
   <p>A copy of your wall to keep. Loading one adds to the wall and never erases scratches.</p>
-  <div><button class="plain" id="down" type="button">Download backup</button><button class="plain" id="up" type="button">Load backup</button></div>
+  <div class="row"><button class="plain" id="down" type="button">Download backup</button><button class="plain" id="up" type="button">Load backup</button></div>
   <p id="keepM" role="status"></p>
   <input id="file" type="file" accept=".json,application/json" hidden>
 </dialog>
 
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
