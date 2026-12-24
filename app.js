@@ -83,10 +83,12 @@ function draw(fresh){
 /* Scratches grow with the room. A busy day takes a taller piece of wall, then shrinks them, then scrolls */
 function fit(){
   const ul=$('marks'),u=$('room').clientWidth/1280,full=()=>ul.scrollHeight>ul.clientHeight+1;
+  ul.style.overflowY='hidden'; /* no scrollbar for a fraction of a pixel */
   for(const k of[u,u*.9,u*.8,u*.7,1,.9,.82,.75].filter(k=>k>=.75&&k<=Math.max(1,u)).sort((a,b)=>b-a)){
     ul.style.setProperty('--k',k);
     for(const many of[false,true]){ul.classList.toggle('many',many);if(!full())return}
   }
+  ul.style.overflowY='';
 }
 addEventListener('resize',fit);
 /* Show another day */
@@ -188,7 +190,7 @@ function scratch(n,day=view){
   while(old.includes(t))t++;
   change([[n,{hits:[...old,t].sort((a,b)=>a-b),at:v?.at||now}]],n);
   const li=els.get(n);if(!li)return;
-  li.scrollIntoView({block:'nearest'});dust(li);
+  li.scrollIntoView({block:'nearest'});dust(li);meow();
   if(unsaved)return say(rest(),1);
   const c=hitsOn(n,shown()).length;
   say(c>1?`Problem ${n}: ${plural(c,'scratch')}.`:`Problem ${n} is on the wall.`);
@@ -228,11 +230,63 @@ $('carve').onsubmit=e=>{
 {const v=$('room'),tall=matchMedia('(max-aspect-ratio:3/4)'),STILL=KEY+'-still';
 let still=false;try{still=!!localStorage.getItem(STILL)}catch{}
 const go=()=>{$('fire').setAttribute('aria-label',still?'Start the room':'Pause the room');if(still)v.pause();else if(v.paused)v.play().catch(()=>{})};
-const pick=()=>{v.src=tall.matches?'room-tall.mp4':'room.mp4';go()};
+const pick=()=>{v.src=tall.matches?'room-tall.mp4?v=7':'room.mp4?v=7';go()};
 v.muted=true;pick();tall.addEventListener('change',pick);
 $('fire').onclick=()=>{still=v.paused?false:true;try{still?localStorage.setItem(STILL,'1'):localStorage.removeItem(STILL)}catch{}go()};
 for(const e of['touchend','click','keydown'])document.addEventListener(e,x=>{if(x.target!==$('fire'))go()},{passive:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()})}
+
+/* Sound. Browsers allow it only after the first touch, so the music waits for one.
+   lofi.m4a and frodo.m4a repeat a little of themselves at each end; the times below cut inside that */
+const QUIET=KEY+'-quiet',LOFI=[.25,77.05],MEOWS=[[.25,.665],[1.165,.505],[1.921,.865]],PURR=[3.286,5.686];
+let ctx=null,quiet=false,tune=null,tuning=false,voice=null,catT=0,lastMeow=-1;
+try{quiet=!!localStorage.getItem(QUIET)}catch{}
+const sounds={},sound=f=>sounds[f]??=fetch(f).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ctx.decodeAudioData(b,ok,no))).catch(e=>{delete sounds[f];throw e});
+function wakeSound(){
+  const A=window.AudioContext||window.webkitAudioContext;if(!A)return false;
+  ctx??=new A();if(ctx.state!=='running')ctx.resume().catch(()=>{});
+  return true;
+}
+/* Play a buffer through its own volume; stop() fades it, so it never clicks */
+function play(buf,{at=0,len,loop,vol,fade=.01,rate=1}){
+  const s=ctx.createBufferSource(),g=ctx.createGain(),t=ctx.currentTime;
+  s.buffer=buf;s.playbackRate.value=rate;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+fade);
+  if(loop){s.loop=true;[s.loopStart,s.loopEnd]=loop;s.start(t,loop[0])}else s.start(t,at,len);
+  s.connect(g).connect(ctx.destination);
+  return{stop(out=.05){const n=ctx.currentTime;g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(g.gain.value,n);g.gain.linearRampToValueAtTime(0,n+out);s.stop(n+out+.02)}};
+}
+const radio=()=>{const on=!!tune||tuning;$('music').setAttribute('aria-pressed',on);$('music').title=on?'Music on':'Music off'};
+async function music(){
+  if(quiet||tune||tuning||!wakeSound())return;
+  tuning=true;radio();
+  try{const b=await sound('lofi.m4a?v=7');if(!quiet)tune=play(b,{loop:LOFI,vol:.32,fade:1.5})}
+  catch{quiet=true;say('The music could not load. Tap the radio to try again.')}
+  tuning=false;radio();
+}
+$('music').onclick=()=>{
+  quiet=!!tune||tuning;
+  try{quiet?localStorage.setItem(QUIET,'1'):localStorage.removeItem(QUIET)}catch{}
+  if(quiet){tune?.stop(.4);tune=null;radio()}else music();
+};
+for(const e of['touchend','click','keydown'])document.addEventListener(e,x=>{if(x.target.closest?.('#music'))return;if(ctx&&ctx.state!=='running')wakeSound();music()},{passive:true});
+/* A phone in a pocket goes quiet; a computer keeps the music on while you solve in another tab */
+document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(!document.hidden)ctx.resume().catch(()=>{});else if(matchMedia('(pointer:coarse)').matches)ctx.suspend().catch(()=>{})});
+
+/* Frodo wakes up for every scratch, and purrs when you pet him */
+function mood(m,ms){clearTimeout(catT);$('frodo').className='cat '+m;if(ms)catT=setTimeout(()=>mood(''),ms)}
+async function meow(pet){
+  const k=(lastMeow+1+Math.floor(Math.random()*2))%3,rate=.96+Math.random()*.1,[at,len]=MEOWS[k],asked=Date.now();lastMeow=k;
+  voice?.stop();voice=null;
+  mood('up talk');clearTimeout(catT);
+  catT=setTimeout(()=>mood(pet?'up happy':'up',pet?5200:2600),len/rate*1000);
+  if(!wakeSound())return;
+  let b;try{b=await sound('frodo.m4a?v=7')}catch{return}
+  /* the first one waits for the file; a late meow would sound like a mistake */
+  if(lastMeow!==k||voice||Date.now()-asked>1500)return;
+  voice=play(b,{at,len,vol:.36,rate});
+  if(pet){const v=voice;setTimeout(()=>{if(voice!==v)return;const p=voice=play(b,{loop:PURR,vol:.6,fade:.4});setTimeout(()=>{if(voice===p){p.stop(.6);voice=null}},4800)},len/rate*1000)}
+}
+$('frodo').onclick=()=>{meow(true);say('Frodo purrs.')};
 
 /* Calendar: a day counts as studied if it has a scratch or was marked by hand */
 let month=null;

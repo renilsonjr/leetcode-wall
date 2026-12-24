@@ -9,6 +9,8 @@ A cozy room with a wall where every LeetCode solve leaves a scratch.
 - The wall shows one day at a time, starting with today. A new day starts with a clean wall.
 - Open the calendar to see the days you studied and your streak. Pick a day to see its wall, add to it, or mark it as studied.
 - Tap a number to see its scratches day by day, open it on LeetCode, or remove scratches from that day.
+- Frodo the cat wakes up and meows for every scratch. Tap him and he purrs.
+- A lofi loop plays after your first tap. The radio at the top turns it off, and the wall remembers.
 - Works on phones and desktops. Tap the fire to pause the room or start it again.
 
 ## Saving
@@ -41,7 +43,8 @@ Then open http://localhost:8000.
 - `style.css`: where things sit in the room, on phones and desktops
 - `frame.png`, `paper.jpg`: the wood of the frames and the paper inside them
 - `favicon.svg`, `icon-*.png`, `site.webmanifest`: the browser tab and home screen icons
-- `app.js`: carving, tallies, undo, calendar, saving, sync and backups
+- `app.js`: carving, tallies, undo, calendar, sound, Frodo, saving, sync and backups
+- `lofi.m4a`, `frodo.m4a`: the music, and Frodo's meows and purr, all made for this wall
 - `sync/`: the Cloudflare Worker and database table behind sync
 
 ## Deploy the sync service

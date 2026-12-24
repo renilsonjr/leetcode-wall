@@ -13,9 +13,11 @@ button{cursor:pointer;touch-action:manipulation}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* the room, and everything pinned to a spot in it */
-#room{position:fixed;left:var(--ox);top:var(--oy);width:calc(1280*var(--u));height:calc(720*var(--u));max-width:none;pointer-events:none;background:url(room.jpg) 0 0/100% 100%}
+#room{position:fixed;left:var(--ox);top:var(--oy);width:calc(1280*var(--u));height:calc(720*var(--u));max-width:none;pointer-events:none;background:url(room.jpg?v=7) 0 0/100% 100%}
 /* the fire is a pause button */
 #fire{position:fixed;left:calc(var(--ox) + 595*var(--u));top:calc(var(--oy) + 448*var(--u));width:calc(225*var(--u));height:calc(172*var(--u));padding:0;border:0;border-radius:8px;background:none;-webkit-tap-highlight-color:transparent}
+/* the cat in his bed */
+#frodo{position:fixed;left:calc(var(--ox) + 853.333*var(--u));top:calc(var(--oy) + 580*var(--u));width:calc(160*var(--u));height:calc(76*var(--u))}
 header{position:fixed;left:calc(var(--ox) + 334*var(--u));top:calc(var(--oy) + 44*var(--u));width:calc(712*var(--u));display:flex;align-items:start;justify-content:space-between;gap:12px}
 header>div:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px}
 h1{margin:0;font-size:calc(47*var(--u));line-height:1.3;font-weight:500;letter-spacing:.01em;text-shadow:0 2px 3px #1b0a06aa}
@@ -52,9 +54,10 @@ h1{margin:0;font-size:calc(47*var(--u));line-height:1.3;font-weight:500;letter-s
   @supports(height:100dvh){:root{--u:calc(100dvh/720)}}
   header{left:0;top:0;width:100%;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 0}
   header>div:first-child{display:block}
-  h1{font-size:32px;min-height:58px;display:flex;align-items:center;white-space:nowrap}
+  h1{font-size:min(32px,7.2vw);min-height:58px;display:flex;align-items:center;white-space:nowrap}
   #past{margin-top:-8px}
   .tools{gap:10px}.pic{width:58px;height:58px}
+  @media(max-width:479px){.tools{gap:6px}.pic{width:50px;height:50px}}
   #marks,#marks.many{--top:calc(76px + env(safe-area-inset-top,0px));left:0;width:100%;top:var(--top);height:calc(var(--oy) + 306*var(--u) - var(--top));padding:8px 16px 14px;gap:12px 20px}
   header:has(#past:not([hidden]))+#marks{--top:calc(124px + env(safe-area-inset-top,0px))}
 }
@@ -62,7 +65,7 @@ h1{margin:0;font-size:calc(47*var(--u));line-height:1.3;font-weight:500;letter-s
 @media(max-aspect-ratio:3/4){
   :root{--u:max(100vw/488,100vh/1062);--ox:calc(50vw - 806*var(--u));--oy:calc(100vh - 702*var(--u))}
   @supports(height:100dvh){:root{--u:max(100vw/488,100dvh/1062);--oy:calc(100dvh - 702*var(--u))}}
-  #room{left:calc(var(--ox) + 562*var(--u));top:calc(var(--oy) - 360*var(--u));width:calc(488*var(--u));height:calc(1080*var(--u));background-image:url(room-tall.jpg)}
+  #room{left:calc(var(--ox) + 562*var(--u));top:calc(var(--oy) - 360*var(--u));width:calc(488*var(--u));height:calc(1080*var(--u));background-image:url(room-tall.jpg?v=7)}
   #carve{left:0;width:100%;padding:0 16px}
 }
 /* phone on its side: the wall down to the plank */
@@ -71,10 +74,11 @@ h1{margin:0;font-size:calc(47*var(--u));line-height:1.3;font-weight:500;letter-s
   @supports(height:100dvh){:root{--u:max(100dvh/378,100vw/1280)}}
   header{left:max(16px,var(--ox) + 334*var(--u));width:min(100vw - 32px,712*var(--u));top:8px}
   h1{font-size:32px;line-height:52px}.pic{width:52px;height:52px}
+  #frodo{display:none} /* his bed is below the screen */
   #marks,#marks.many{top:66px;height:calc(306*var(--u) - 66px)}
   #marks{left:max(16px,var(--ox) + 334*var(--u));width:min(100vw - 32px,712*var(--u))}
 }
-@media(max-width:360px){h1{font-size:26px}.pic{width:52px;height:52px}#carve{gap:8px}#carve button{padding:0 12px}}
+@media(max-width:360px){.tools{gap:4px}.pic{width:46px;height:46px}#carve{gap:8px}#carve button{padding:0 12px}}
 
 /* what opens over the room */
 #days{min-height:324px;align-content:start}
