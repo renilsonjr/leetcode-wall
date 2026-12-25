@@ -230,7 +230,7 @@ $('carve').onsubmit=e=>{
 {const v=$('room'),tall=matchMedia('(max-aspect-ratio:3/4)'),STILL=KEY+'-still';
 let still=false;try{still=!!localStorage.getItem(STILL)}catch{}
 const go=()=>{$('fire').setAttribute('aria-label',still?'Start the room':'Pause the room');if(still)v.pause();else if(v.paused)v.play().catch(()=>{})};
-const pick=()=>{v.src=tall.matches?'room-tall.mp4?v=7':'room.mp4?v=7';go()};
+const pick=()=>{v.src=tall.matches?'room-tall.mp4?v=9':'room.mp4?v=9';go()};
 v.muted=true;pick();tall.addEventListener('change',pick);
 $('fire').onclick=()=>{still=v.paused?false:true;try{still?localStorage.setItem(STILL,'1'):localStorage.removeItem(STILL)}catch{}go()};
 for(const e of['touchend','click','keydown'])document.addEventListener(e,x=>{if(x.target!==$('fire'))go()},{passive:true});

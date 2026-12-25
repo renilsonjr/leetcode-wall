@@ -13,7 +13,7 @@ button{cursor:pointer;touch-action:manipulation}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* the room, and everything pinned to a spot in it */
-#room{position:fixed;left:var(--ox);top:var(--oy);width:calc(1280*var(--u));height:calc(720*var(--u));max-width:none;pointer-events:none;background:url(room.jpg?v=7) 0 0/100% 100%}
+#room{position:fixed;left:var(--ox);top:var(--oy);width:calc(1280*var(--u));height:calc(720*var(--u));max-width:none;pointer-events:none;background:url(room.jpg?v=9) 0 0/100% 100%}
 /* the fire is a pause button */
 #fire{position:fixed;left:calc(var(--ox) + 595*var(--u));top:calc(var(--oy) + 448*var(--u));width:calc(225*var(--u));height:calc(172*var(--u));padding:0;border:0;border-radius:8px;background:none;-webkit-tap-highlight-color:transparent}
 /* the cat in his bed */
@@ -65,7 +65,7 @@ h1{margin:0;font-size:calc(47*var(--u));line-height:1.3;font-weight:500;letter-s
 @media(max-aspect-ratio:3/4){
   :root{--u:max(100vw/488,100vh/1062);--ox:calc(50vw - 806*var(--u));--oy:calc(100vh - 702*var(--u))}
   @supports(height:100dvh){:root{--u:max(100vw/488,100dvh/1062);--oy:calc(100dvh - 702*var(--u))}}
-  #room{left:calc(var(--ox) + 562*var(--u));top:calc(var(--oy) - 360*var(--u));width:calc(488*var(--u));height:calc(1080*var(--u));background-image:url(room-tall.jpg?v=7)}
+  #room{left:calc(var(--ox) + 562*var(--u));top:calc(var(--oy) - 360*var(--u));width:calc(488*var(--u));height:calc(1080*var(--u));background-image:url(room-tall.jpg?v=9)}
   #carve{left:0;width:100%;padding:0 16px}
 }
 /* phone on its side: the wall down to the plank */

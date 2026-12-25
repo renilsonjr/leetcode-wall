@@ -27,10 +27,10 @@
 .cat{display:block;padding:0;border:0;border-radius:40% 40% 16px 16px;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cat svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none;visibility:hidden;transition:visibility 0s .22s}
 .cat.up svg{visibility:visible;transition-delay:0s}
-.head{transition:transform .22s ease-out}.up .head{transform:translateY(-25px)}
+.head{transform-origin:182px 95px;transform:translate(-1.5px,4px) rotate(7deg);transition:transform .22s ease-out}.up .head{transform:translate(0,-25px) rotate(0deg)}
 .cat .meow,.cat .shut,.happy .open,.cat.talk .hush{display:none}
 .cat.talk .meow,.cat.happy .shut{display:inline}
-.open{transform-origin:172px 75px;animation:blink 3.6s 1.4s infinite}
+.open{transform-origin:32px 38px;animation:blink 3.6s 1.4s infinite}
 .happy .tip{transform-origin:182px 100px;animation:nuzzle 1.6s ease-in-out infinite alternate}
 @keyframes blink{0%,4%,to{transform:none}2%{transform:scaleY(.08)}}
 @keyframes nuzzle{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
