@@ -107,5 +107,11 @@
 .day:focus-visible{outline:3px solid var(--link);outline-offset:1px}
 .day:disabled{opacity:.4;cursor:default}
 .day svg{height:23px;width:28px;overflow:visible}
+/* the whole journey, cut into its own piece of the wall */
+.journey{display:flex;align-items:center;justify-content:center;gap:var(--s4);margin-top:var(--s3);padding:var(--s2) var(--s4);border-radius:var(--r-md);background:linear-gradient(#94462f,#7a3626);color:var(--text);box-shadow:inset 0 1px 0 #ffffff2e,0 1px 2px #2b120b80}
+.journey strong{flex:none;font-size:40px;line-height:1.1;font-variant-numeric:lining-nums tabular-nums;color:var(--cut);text-shadow:0 2px 0 var(--gouge)}
+.page .journey p{text-align:left;line-height:1.3;text-wrap:balance}
+.journey b,.journey span{display:block}
+.journey span{font-size:16px}
 @media(min-width:780px){.sheet{width:440px}.page{padding:var(--s4) var(--s5) var(--s5)}}
-@media(max-width:360px){.paper h2{font-size:26px}.sheet .month h2{font-size:20px}}
+@media(max-width:360px){.journey{gap:var(--s3);padding:var(--s2) var(--s3)}.journey strong{font-size:32px}.paper h2{font-size:26px}.sheet .month h2{font-size:20px}}

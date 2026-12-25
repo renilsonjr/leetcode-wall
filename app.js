@@ -309,6 +309,11 @@ function calendar(){
   $('calT').textContent=month.toLocaleDateString('en-US',{month:'long',year:'numeric'});
   $('calN').textContent=`${plural(here,'day')} studied this month. ${s?`Streak: ${plural(s,'day')}.`:'Study today to start a streak.'}`;
   $('next').disabled=now.startsWith(pre);
+  /* the whole journey: every scratch ever made, whatever month is open */
+  const sum=total();
+  $('allN').textContent=sum.toLocaleString('en-US');
+  $('allT').textContent=`${sum===1?'solve':'solves'} on the whole journey`;
+  $('allS').textContent=sum?`${plural(solved(),'problem')}, ${plural(all.size,'day')} studied`:'It starts with the first scratch.';
   $('days').replaceChildren(...Array.from({length:new Date(y,m+1,0).getDate()},(_,i)=>{
     const k=pre+two(i+1),b=document.createElement('button'),c=[...(by.get(k)?.values()||[])].reduce((a,x)=>a+x,0);
     b.type='button';b.dataset.k=k;b.disabled=k>now;b.className='day '+(all.has(k)?'did ':'')+(k===now?'today':'');
@@ -336,7 +341,8 @@ $('back').onclick=()=>{visit(today());$('calB').focus()};
 
 /* Backup: move the wall between devices */
 const total=()=>[...items.values()].reduce((a,v)=>a+v.hits.length,0);
-const saved=()=>`Saved in this browser: ${plural(total(),'scratch')} on ${plural([...items.values()].filter(v=>v.hits.length).length,'problem')}, ${plural(studied().size,'day')} studied.`;
+const solved=()=>[...items.values()].filter(v=>v.hits.length).length;
+const saved=()=>`Saved in this browser: ${plural(total(),'scratch')} on ${plural(solved(),'problem')}, ${plural(studied().size,'day')} studied.`;
 $('save').onclick=()=>{
   const any=items.size||days.size;if(any)save();
   $('keepM').textContent='';$('down').disabled=!any;

@@ -7,7 +7,7 @@ A cozy room with a wall where every LeetCode solve leaves a scratch.
 - Type a problem number and carve it into the wall.
 - Tap under it each time you solve it again. The fifth scratch crosses the other four.
 - The wall shows one day at a time, starting with today. A new day starts with a clean wall.
-- Open the calendar to see the days you studied and your streak. Pick a day to see its wall, add to it, or mark it as studied.
+- Open the calendar to see the days you studied, your streak, and the total of every solve on the whole journey. Pick a day to see its wall, add to it, or mark it as studied.
 - Tap a number to see its scratches day by day, open it on LeetCode, or remove scratches from that day.
 - Frodo the cat wakes up and meows for every scratch. Tap him and he purrs.
 - A lofi loop plays after your first tap. The radio at the top turns it off, and the wall remembers.
